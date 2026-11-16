@@ -10,6 +10,11 @@
             "comment": "Static policy page. Apple review and the App Store listing both link here and expect a readable web page, not an app launch."
           },
           {
+            "/": "/support*",
+            "exclude": true,
+            "comment": "Static support page (the App Store Support URL). Must open as a web page with contact details, also for people without the app."
+          },
+          {
             "/": "/landing*",
             "exclude": true,
             "comment": "Marketing page whose whole job is to sell the install. Opening the app instead would hide it from the people it is for."

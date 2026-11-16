@@ -35,6 +35,7 @@
     { "source": "/privacy", "destination": "/privacy.html" },
     { "source": "/delete-account", "destination": "/delete-account.html" },
     { "source": "/guides/plupr", "destination": "/guides/plupr/index.html" },
+    { "source": "/support", "destination": "/support.html" },
     {
       "source": "/events/:id",
       "has": [
