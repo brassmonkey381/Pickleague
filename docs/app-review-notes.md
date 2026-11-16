@@ -10,337 +10,53 @@ the notes at a `sim_player_*@pickleague.test` account: those live in a
 
 ---
 
-## 1. Paste-ready notes
+## 1. Paste-ready notes (1.0.4)
+
+Short version for the 4,000-byte Notes field (3438 bytes; PKL-030, from the
+2026-11-15 store plan). Fill the two bracketed spots before pasting. The long
+notes this replaced were about 5 times the field's size and had stale facts
+(email link instead of a code, a 30-minute automatic check-in); they are in git
+history before this commit if a reviewer asks for more detail. Pickle pots and
+entry antes are hidden in this build (`PICKLE_POT_ENABLED`), so the notes do
+not mention them.
 
 ```text
-1. SCREEN RECORDING
-A screen recording is attached to this reply. It was captured on the physical
-device listed in section 2, begins at app launch, and covers registration,
-sign-in, the core league/match/tournament flows, the in-app reporting and
-blocking controls, the account deletion flow, and every system permission prompt
-the app can present.
+PICKLEAGUE 1.0.4 - NOTES FOR REVIEW
 
-2. DEVICES AND OS VERSIONS TESTED
-iPhone 13 mini (iOS 26.5.2).
+SIGN-IN
+Use the demo account in the sign-in fields above. It is already confirmed, does not expire, and is the admin of a populated league ("Alameda Evening League"), so it reaches both player and organizer features. New accounts confirm their email with a code typed into the app.
 
-The app is built and tested for iPhone. It remains available on iPad, where it
-runs the iPhone layout; we have not tested it on that screen.
+WHAT IS NEW IN THIS VERSION, AND WHERE
+1. New design and a bottom bar: Home, Saved, Play, Discover, Me. Settings > Look offers four Looks.
+2. Discover > Places: court map and court pages. Discover > Players: friends, friend requests, search by name.
+3. Court check-in: the round Play button, or a court page > Check in. It needs a GPS fix inside the court's boundary, checked on our server, so it cannot be completed away from a court. [The attached screen recording shows it at a real court.]
+4. Automatic check-in (background location): star a court first (the star on a court in Discover > Places; at most 3). Then Settings > Check-in automation > Allow, next to "Background location". iOS region monitoring then watches the starred courts and the courts where the player saved a QR code. If the player turns on "Ask me when I'm at other courts" (off by default), the nearest mapped courts are watched too. At most 20 regions in total. Arriving at a starred court sends the court and the time, never coordinates. If the player is still there a minute later, our server checks them in. Other courts only prompt, unless the player turns on "Check me in without asking". "Not here", or leaving within 5 minutes, takes it back. To turn it off: "Check me in when I arrive" > Off. No route is recorded.
+5. Planned check-ins, weekly routines, and "On my way" (a push to the friends the player picks): on any court page under Check in.
+6. QR wallet: Home > the QR button in the top bar. The saved image stays on the device.
+7. Events near you, drills, and event and tournament photo albums (up to 4 photos per person).
+8. Court Pass: Home, the line under the greeting. A monthly reward track earned by playing. Nothing in it is for sale.
+9. My Place, Achievements, pickle history, and Share my finish (an image is saved only when the player taps Save Image).
 
-3. WHAT THE APP DOES, AND FOR WHOM
-Pickleague is a recreational pickleball league manager. Players create or join a
-league, schedule sessions, record match results, and track a skill rating
-(PLUPR) that updates automatically from those results. It also runs tournaments
-in several formats (round robin, single/double elimination, pool play, MLP).
+NO PURCHASES
+"Pickles" are points earned by playing. They cannot be bought or cashed out. Betting on results is switched off in this build. The app has no in-app purchase, no payment SDK, no ad SDK, no third-party analytics and no tracking.
 
-Target audience: adult recreational pickleball players and the volunteer
-organizers who run their local leagues, clubs, and ladders.
+USER CONTENT
+Display names, taglines, profile photos, album photos, and private message threads on drill requests. Report and Block are on the "..." button on any player, drill request and thread. Report is on every album photo. Block is mutual and enforced on our server; blocks are listed in Settings > Blocked players. We review reports within 24 hours. Contact: support@pickleague.club
 
-Problem it solves: these groups currently coordinate over group texts and
-spreadsheets. Scores get lost, standings are computed by hand and argued over,
-and matching players of similar ability is guesswork. Pickleague keeps the
-roster, schedule, results, standings, and ratings in one place, and computes
-ratings and tournament brackets automatically so the organizer does not have to.
-
-4. SETUP AND ACCESS - DEMO ACCOUNT
-Email:    qa_player_1@pickleague.club
-Password: PickleReview!2026
-
-This account ("Ben Ortiz") is the ADMIN of a populated league, so it reaches both
-the player and the organizer features. No special configuration, hardware,
-sample files, or second device is needed. The demo account is already confirmed,
-so it signs in directly.
-
-Anyone can also self-register with an email address. Registration requires
-confirming that address: after signing up, Supabase sends a confirmation email,
-and the confirmation link opens pickleague.club in the browser and confirms the
-account. The user then returns to the app and signs in. If you register a test
-account of your own during review, please complete that email step first —
-sign-in is intentionally blocked until the address is confirmed. The demo
-account above avoids this entirely.
-
-League membership is by invite or join code.
-
-SUGGESTED WALKTHROUGH
-1. Sign in with the demo account above.
-2. Leagues -> "Alameda Evening League" (24 members, 100 recorded matches).
-   - Members: the full roster with ratings and profiles.
-   - Standings: six locked scoring periods showing how ranks moved over time.
-   - Match History: singles and doubles results, filterable.
-3. Tournaments -> "Summer Smash MLP", an in-progress tournament with a live
-   bracket and standings.
-4. Events -> two scheduled sessions, each created from a completed time-slot
-   vote, with the per-slot vote counts still visible.
-5. Profile -> the PLUPR rating (3.48), 23 matches in this league, badges, and
-   the earned "pickles" balance.
-6. Any other player's profile -> the "..." button offers Report and Block
-   (see REPORTING AND BLOCKING below).
-7. Settings -> Blocked players, and Delete account, are both available in-app.
-8. QR wallet (new): Home -> the QR button at the top. Add any image as a code
-   and pick any court; it opens full screen. The player's own invite QR code
-   is built in. This works anywhere.
-9. Drills (new): Home -> Drill. Request a partner, pick a time, then a court,
-   then Confirm; Home's "Up next" follows the request.
-10. Court check-in (new): checking in by hand needs the phone to be
-   physically at a court (a fresh GPS fix inside the court's boundary, checked
-   on our server), so it cannot be completed from your location. The attached
-   screen recording shows it at a real court. Every other feature works
-   without being at a court.
-11. Check-in automation (new): Settings -> Check-in automation (tap the
-   heading to open it).
-   - Tap "Star a court" and search for any court, then tap Allow next to
-     "Background location" in the same section to allow "Always" location.
-     (At a court, the star on Home's court card also offers to ask for it.)
-     Pickleague never asks on app open.
-   - The section holds every control: "Notice me at starred courts" (Off /
-     100 m / 250 m / 1 km), "Check me in when I arrive" (on by default) with a
-     switch for each starred court, "Remind me to check out when I leave", and
-     "Prompt me near other courts" (off by default).
-   - Arriving at a starred court needs the phone to travel there, so the
-     attached screen recording shows it at a real court: "At <court>?" with
-     Check in now and Not here, then "Checked in at <court>" a minute later,
-     a take-back when leaving within 5 minutes, and "Leaving <court>?" when
-     leaving later. Details under PERMISSIONS below.
-12. Getting around: the bar at the bottom is Home, Saved, Play (the round
-   button: check in or start playing at a court), Discover and Me.
-13. Discover: Leagues, Tournaments, Places (courts near you or a searched
-   city; tap one for its page) and Players (friends, friend requests, people
-   you've played with, search by name).
-14. Planned check-ins: on a court card or court page, "Check in" opens its
-   options: "Plan a check-in for later" (a time; then Edit plan sets how long
-   and when you drill, play in a closed group or play open), "Check in and
-   tell friends", and "On my way" (a push to the friends you pick, about N
-   minutes out). Me -> My routine sets a weekly routine at a starred court.
-   Friends see a planned check-in only once you share it (Shared / Only you).
-15. Pickles: tap the balance on Home for the pickle history (what was earned
-   and spent, a calendar of daily totals). Me -> Achievements shows badges.
-   Me -> Invite & Earn has the player's invite link.
-16. Share my finish: on a finished season's standings, or a finished
-   tournament's "You" card, "Share my finish" makes an image of the player's
-   final place and opens the iOS share sheet.
-17. Play sessions: after a session ends it can be discarded, past sessions
-   are listed in a session history, and Record Match offers the players
-   checked in at the same court.
-18. Court Pass: Home -> the "Court Pass" line under the greeting. A monthly
-   reward track: playing earns "pickleballs", and each tier reached pays
-   pickles or a cosmetic on its own. "How to earn pickleballs" lists every
-   way to earn. The premium track is not purchasable yet (it shows coming
-   soon); all free-track rewards are earnable.
-
-5. EXTERNAL SERVICES USED
-- Supabase (hosted PostgreSQL, Auth, Storage) - user accounts, all league and
-  match data, and profile photo storage. This is our backend.
-- Expo Application Services (EAS) - app builds and over-the-air JavaScript
-  updates.
-- Expo Push Notification Service, forwarding to Apple APNs - delivery of the
-  optional push notifications described below.
-- Google Places API - court and venue name/address autocomplete when a user adds
-  a playing location.
-- OpenStreetMap / Overpass API - seeds our public court catalogue. This runs on
-  our servers ahead of time; the app itself never calls it.
-- Apple MapKit - map display on iOS.
-- Vercel - hosting for the web version of the product and the privacy policy.
-- Optional, and only if a league organiser sets it up: an outgoing webhook to
-  that league's own group chat (for example Discord or Slack), so that session
-  reminders can post there. The organiser supplies the webhook URL, only the
-  organiser can see or change it, and nothing is sent anywhere unless they do.
-  No such integration is configured on the demo account.
-
-There is NO advertising SDK, NO third-party analytics SDK, NO payment processor
-or in-app purchase, and NO AI service in this app. Usage analytics are
-first-party and stored in our own database.
-
-6. REGIONAL DIFFERENCES
-There are none. The app offers identical features and content in every region.
-It is English-only, has no region-locked or region-varying content, no
-geographic restrictions, and no regional pricing (the app and all features are
-free). The only practical difference is that our pre-seeded public court
-catalogue is currently densest in the United States; court search works
-worldwide, and in any region a user can add a venue manually or via Google
-Places autocomplete.
-
-7. REGULATED INDUSTRY / THIRD-PARTY MATERIAL
-Pickleague does not operate in a regulated industry. There is no real-money
-gambling, no financial service, no health or medical function, and no
-telecommunications function. Please see the note below on our in-app currency,
-which we want to be fully transparent about.
-
-Regarding third-party material: the app displays public court/venue data. That
-data is sourced from OpenStreetMap, used under the ODbL with attribution, and
-from the Google Places API, used under the Places API terms, with display data
-cached no longer than the permitted 30 days and attributed per record. The app
-contains no licensed sports content and no professional league or team marks.
-
-USER-GENERATED CONTENT
-User-generated content is deliberately minimal and is not a social feed (Home
-lists court activity, such as who is checked in and planned check-ins; there
-are no posts). It
-consists of: a display name and short tagline, an optional profile photo,
-photos players add to an event's or tournament's shared album, the
-names of leagues, events, and venues created by organizers, and one private
-messaging surface - when a player asks another player to practise ("drill")
-together, the two of them get a private message thread attached to that
-request. There is no public feed, no group chat, and no comments. All of it is
-visible only to other members of leagues the user has joined - or, for a drill
-thread, only to the two players in it - and league membership is by invite or
-join code rather than open to the public.
-
-Event and tournament albums: the Photos section on an event or tournament
-page. Only the people in it (league members for an event; approved players
-and organizers for a tournament) can see or add photos, up to 4 each; files
-are stored privately and served through short-lived links. The person who
-added a photo, and the event's or tournament's organizers, can remove it;
-anyone who can see it can report it (the lightbox's Report), and photos from
-a blocked player are hidden on the server.
-
-REPORTING AND BLOCKING
-Both are in the app, on the "..." button that appears on any other player -
-their profile, a drill request, and inside a drill message thread:
-
-- Report opens a list of reasons (harassment, hate speech, sexual content,
-  violence, impersonation, spam, cheating, other) plus an optional note. What
-  the reporter was looking at is captured with the report, so the content can
-  still be acted on if the author edits or deletes it afterwards.
-- Block is immediate and mutual: the two players can no longer send each other
-  drill requests, friend requests or messages, existing threads disappear for
-  both, any friendship between them ends, they never see each other's name at
-  a court, and they stop appearing in each other's partner search and friend
-  suggestions. It is enforced on our server,
-  not just hidden in the app. Blocks are listed and reversible in
-  Settings -> Blocked players. A blocked user is not told they were blocked.
-
-FRIENDS
-Friends are mutual: a player sends a friend request (from another player's
-profile, or from the Friends screen: search, or "People you've played with"),
-and the other player accepts or declines it; declining is silent. Senders are limited
-to 20 requests a day, and guest passes and unclaimed placeholder profiles
-can't be added. Friends are what "Who sees me at the courts" means by
-Friends: they see each other's name when checked in at a court (see Court
-presence above), and Home shows "Friends at the courts". A friendship is
-visible only to the two players in it; either can remove it at any time
-without the other being told, and blocking ends it.
-
-Reports go to a queue we review within 24 hours. We can remove a profile photo
-or an album photo,
-remove a display name or tagline, and delete the offending account outright -
-after which they cannot sign back in. Anything can also be reported to
-support@pickleague.club, which is published in the app and on our website.
-
-ABOUT "PICKLES" (IN-APP CURRENCY) - PLEASE NOTE
-"Pickles" are a free scorekeeping currency, similar to points in a fantasy
-league. Specifically:
-- They CANNOT be purchased. There is no in-app purchase, no payment method, and
-  no payment SDK anywhere in the app.
-- They have NO cash value and cannot be withdrawn, transferred off-platform, or
-  exchanged for anything of real-world value.
-- They are earned only inside the app: by playing and recording matches,
-  opening the app on consecutive days, earning badges, and inviting a friend
-  who signs up and confirms their email (both players get the invite reward).
-- They can be spent ONLY inside the app: on cosmetic items (avatars, profile
-  name styles, decorative badges, and decor for the player's "My Place"
-  room), and on creating a league or a tournament (a fixed pickle cost).
-- They CANNOT be staked, wagered, or bet on anything. There is no prediction,
-  wagering, or contest-of-chance feature in this build.
-
-In short: pickles are a points total that can buy a nicer avatar or pay to
-start a league. There is no
-purchase, no cash-out, no staking, and no real money anywhere in the app.
-
-PERMISSIONS AND WHY THEY ARE REQUESTED
-- Location (when in use): to show pickleball courts near the player when they
-  search for a venue, to confirm the court they are at when they check in or
-  start a play session there, and to look for the court they are at for check-in prompts.
-  A check-in the player makes needs a fresh GPS fix inside the court's
-  boundary (checked on our server); there are no manual check-ins. That
-  check-in stores the court, the time, and that one fix (coordinates,
-  accuracy, distance to the court). While the app is open, and only if
-  location is already allowed (it never asks for this), the app reads the
-  location about once a minute and sends it to one server function that
-  finds a court the player is at, for the "Check in nearby?" prompt (inside
-  a court's mapped outline, near a starred court, or near any court if the
-  player turns on "Prompt me near other courts", off by default). Those
-  coordinates are used for that one lookup and are never stored or logged.
-  No route is recorded. Check-ins are deleted after 180 days.
-- Location (always), version 1.0.4: only if the player allows it. Pickleague
-  asks for "Always" only when the player stars a court, taps Allow in
-  Settings -> Check-in automation, accepts the offer on Home's court card, or
-  sets up arrival pop-ups in the QR wallet; never on app open. iOS region
-  monitoring then watches up to 20 courts: the courts the player starred (at
-  most 3) and the courts where they saved a QR code (see QR wallet below).
-  Nothing else is watched, and region monitoring itself stores nothing: no
-  continuous tracking, no route.
-  At a starred court, with "Check me in when I arrive" on (Settings ->
-  Check-in automation; on by default, with a switch for each starred court):
-  - Arriving shows "At <court>? 🏓 / Checking you in here in a minute." with
-    "Check in now" (checks in now when the phone gets a location fix at the
-    court; otherwise it confirms the check-in that is on its way) and "Not
-    here" (stops it).
-  - Still there a minute later, our server checks the player in for 30
-    minutes and sends "✅ Checked in at <court>" (Stay 1 more hour / Check
-    out). Five minutes before it ends: "Still at <court>?".
-  - Leaving within 5 minutes of arriving, or tapping Not here in that time,
-    stops or takes back the check-in: it is shown to nobody and counts for
-    nothing. That no longer applies once the player confirmed it with Check
-    in now or extended it, and Not here after 5 minutes checks them out.
-  - Leaving later while still checked in shows "Leaving <court>?" (Check out
-    / Stay 1 more hour). Pickleague never checks anyone out on its own; a
-    check-in that isn't extended ends after 2 hours.
-  - The phone sends only the court and the arrival time, never coordinates.
-    An automatic check-in stores no location fix and earns nothing until a
-    fix from the phone confirms the player at that court.
-  - It starts only after the player has chosen who sees them at the courts
-    (the one-time sheet under Court presence below).
-  Otherwise (that switch off, a play session running, or that choice not
-  made yet) arriving shows "Check in nearby?" with "Check in", which takes
-  one location fix as for any check-in. At a court with a saved QR code, the
-  notification opens that code. "Notice me at starred courts" set to Off
-  stops watching starred courts, and "Show these codes when I arrive" in the
-  QR wallet stops the QR pop-ups.
-- Court presence: other players see a checked-in player's name only as the
-  player allows in Settings -> Privacy -> Who sees me at the courts (default:
-  friends and members of closed leagues they share; also Everyone, Friends, or
-  Hidden). Everyone else sees an anonymous count, blocked players never see each
-  other's name, and a player can pause sharing or hide from specific people. A
-  one-time sheet before the first check-in says who will see them. The location
-  fix is never shown to anyone.
-- Contacts: only when the player opens the contact picker to invite someone to
-  an event. The address book is read on-device and is never uploaded; only the
-  name and phone number of contacts the player explicitly selects are sent, in
-  order to create that invite.
-- Photo library: only to select a profile picture, to add photos to an event
-  or tournament album, or to pick a QR code image for the QR wallet. "Share my finish" hands its image to the iOS share sheet;
-  Pickleague itself never writes to the photo library.
-- Notifications: optional, off by default. Used for match results, event
-  reminders, drill requests, tournament updates, court check-ins, planned
-  check-in reminders, and a friend saying they are on the way to (or at) a
-  court. Some
-  notifications carry buttons (for example "Can't make it", "Confirm",
-  "Check in", "Check in now", "Not here", "Stay 1 more hour", "Check out")
-  that answer without opening the app.
-Every permission is optional and the app remains usable if declined.
-
-QR WALLET
-Some clubs ask members to show a QR code at the front desk. A player can save
-an image of that code (picked from their photo library) and tie it to the
-club's court. The image is stored only on the device and never uploaded. With
-location set to "Always" and "Show these codes when I arrive" on (in the
-wallet, on by default), arriving at that court shows a notification that opens
-the code full screen. The wallet also shows the player's own invite link as a
-QR code (their public profile URL), with a Share button. Open it from the 🎟️ QR
-button in the Home top bar.
+PERMISSIONS (all optional; the app works without them)
+- Location, when in use: courts near the player, and confirming a check-in.
+- Location, always: only as in item 4.
+- Contacts: read on the device. Only the people the player picks are sent, to create an invite.
+- Photos: profile picture, album photos, QR code image. Add-only access to save a finish image.
+- Notifications: optional.
 
 ACCOUNT DELETION
-Account deletion is available in-app at Settings -> Delete account. It removes
-the profile, personal data, and credentials.
+Settings > Account actions > Delete account. Web: https://pickleague.club/delete-account
 
-PRIVACY POLICY
-https://pickleague.club/privacy
+DEVICES
+Tested on [device name, iOS version]. [One line about iPad: see question 2.]
 
-OTHER NOTES
-- Designed and tested for iPhone. Available on iPad, running the iPhone layout.
-- No third-party advertising, no ad tracking, and no App Tracking Transparency
-  prompt (we do not track across other companies' apps or sites).
-- The same product is available on the web at https://pickleague.club.
-- Support contact: support@pickleague.club
+Privacy policy: https://pickleague.club/privacy
 ```
 
 ---
