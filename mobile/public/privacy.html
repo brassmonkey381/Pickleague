@@ -38,7 +38,7 @@
 <body>
 
 <h1>Pickleague Privacy Policy</h1>
-<p class="meta">Last updated 29 October 2026</p>
+<p class="meta">Last updated 15 November 2026</p>
 
 <p>Pickleague is a pickleball league app: you record matches, run leagues and
 tournaments, and track a rating. This policy explains exactly what we collect,
@@ -77,35 +77,50 @@ the website at pickleague.club.</p>
         the other check-in prompts, they stay silent while you are using Pickleague). Those coordinates are used for that one lookup and are never stored or logged.
         Pickleague never asks for location permission to do this.</p>
         <p><strong>In the background</strong>, only if you allow location &ldquo;Always&rdquo;,
-        your phone watches up to 20 courts with its own region monitoring: the courts you starred
-        (at most 3) and the courts where you saved a QR code in the QR wallet. No other court is
-        watched, and region monitoring tells Pickleague nothing until you arrive at or leave one
-        of them. When you arrive at a starred court, your phone tells our server which court and
-        when (no coordinates; that note is kept at most 2 hours). If you are still there a minute
-        later, our server
-        <strong>checks you in automatically</strong> for 2 hours. If you leave within 5
-        minutes of arriving, or tap <strong>Not here</strong> in that time, the check-in is
-        stopped or taken back: it is shown to nobody and counts for nothing. That no longer
-        applies once you confirmed it with <strong>Check in now</strong> or extended it, and
-        Not here after 5 minutes checks you out instead. An automatic check-in stores no location fix,
-        only the court and the time, and earns no rewards until your phone's own location fix
-        confirms you at that court. It starts only after you have chosen who sees you at the
-        courts, and it shows you there like any other check-in (see the next row). Pickleague
-        never checks you out automatically: when you leave while still checked in it can remind
-        you to check out, and otherwise the check-in ends on its own. Where it doesn't check you
-        in automatically, it only sends a check-in prompt. At a court with a saved QR code, your
-        phone offers that code; at one you haven't starred, nothing is sent unless you tap Check
-        in. Each check-in prompt leaves a note of the court and the time, deleted after 2 days,
-        so one court prompts you at most once every 30 minutes.</p>
+        your phone watches up to 20 courts with its own region monitoring: your routine courts,
+        the courts where you saved a QR code in the QR wallet, and the courts you starred. If you
+        turn on <strong>Ask me when I&rsquo;m at other courts</strong> (off by default), any of the
+        20 places left over go to the nearest mapped courts you haven&rsquo;t starred, within about
+        5 km. To pick those, your phone sends its current location to one server function, which
+        uses it for that lookup only and never stores or logs it. Region monitoring tells Pickleague
+        nothing until you arrive at or leave a watched court.</p>
+        <p>When you arrive at a watched court, your phone tells our server which court and when (no
+        coordinates; that note is kept at most 2 hours). At your starred and routine courts, with
+        <strong>Check me in when I arrive</strong> on (the default), if you are still there a
+        minute later our server <strong>checks you in automatically</strong> for 2 hours. At other
+        courts it only asks you, unless you also turn on <strong>Check me in without asking</strong>
+        (off by default). If you leave within 5 minutes of arriving, or tap <strong>Not
+        here</strong> in that time, an automatic check-in is stopped or taken back: it is shown to
+        nobody and counts for nothing. That no longer applies once you confirmed it with
+        <strong>Check in now</strong> or extended it, and Not here after 5 minutes checks you out
+        instead. An automatic check-in stores no location fix, only the court and the time, and
+        earns no rewards until your phone&rsquo;s own location fix confirms you at that court. It
+        starts only after you have chosen who sees you at the courts, and it shows you there like
+        any other check-in (see the next row). Pickleague never checks you out automatically: with
+        <strong>Remind me to check out when I leave</strong> on (the default) it reminds you, and
+        otherwise the check-in ends on its own. At a court with a saved QR code, your phone offers
+        that code. Each check-in prompt leaves a note of the court and the time, deleted after 2
+        days, so one court prompts you at most once every 30 minutes.</p>
         <p>Change or turn this off in <strong>Settings &rarr; Check-in automation</strong>
-        (&ldquo;Notice me at starred courts&rdquo;, &ldquo;Check me in when I arrive&rdquo;, a
-        switch for each starred court, and &ldquo;Prompt me near other courts&rdquo;, off by
-        default), in the QR wallet (&ldquo;Show these codes when I arrive&rdquo;), or by not
-        allowing location &ldquo;Always&rdquo;. Who sees your check-ins follows your setting (see
-        the next row). Check-ins are deleted after 180 days.</p></td>
+        (&ldquo;Check me in when I arrive&rdquo;, a switch for each starred court, &ldquo;Ask me
+        when I&rsquo;m at other courts&rdquo;, &ldquo;Check me in without asking&rdquo; and
+        &ldquo;Remind me to check out when I leave&rdquo;), in the QR wallet (&ldquo;Show these
+        codes when I arrive&rdquo;), or by not allowing location &ldquo;Always&rdquo;. Who sees
+        your check-ins follows your setting (see the next row). Check-ins are deleted after 180
+        days.</p></td>
     <td>When you search for courts, check in, or start a session at a court; about once a
         minute while Pickleague is open, if you already allowed location; in the background only
         if you allow location &ldquo;Always&rdquo;; always with your permission</td>
+  </tr>
+  <tr>
+    <td>Home location</td>
+    <td>So Pickleague can show events, court schedules and suggested courts near where you live
+        or play. It stores the point you pick (from a place list or your phone&rsquo;s location),
+        the address you typed if any, and a neighborhood worked out from it (for example
+        &ldquo;Alameda, CA&rdquo;). The point and the address are visible only to you; other players
+        can see at most the neighborhood. Change or remove it in <strong>Settings &rarr; Home
+        location</strong>. It is deleted when you remove it or delete your account.</td>
+    <td>Only when you set a home location</td>
   </tr>
   <tr>
     <td>Court check-ins and play sessions</td>
@@ -131,8 +146,8 @@ the website at pickleague.club.</p>
         each routine into planned check-ins for today and tomorrow, which you can skip or move; one
         nobody kept is deleted 30 minutes after its time. Arriving at that court between 30
         minutes before and 30 minutes after its time checks you in for as long as you planned
-        (<strong>Settings &rarr; Check-in automation &rarr; Check me in at my routine
-        courts</strong>), storing what any automatic check-in stores and no location fix. A
+        (<strong>Settings &rarr; Check-in automation &rarr; Check me in when I
+        arrive</strong>), storing what any automatic check-in stores and no location fix. A
         check-in can also carry how long you plan to stay and when you are open to play. Who sees
         your routines on your profile follows <strong>Settings &rarr; Privacy &rarr; Who sees my
         planned check-ins</strong>: by default your friends only. Blocked players and players you
@@ -163,6 +178,14 @@ the website at pickleague.club.</p>
     <td>Only when you tap On my way or I&rsquo;m here</td>
   </tr>
   <tr>
+    <td>Outside event RSVPs</td>
+    <td>When you mark an event near you as <strong>Going</strong> or <strong>Interested</strong>,
+        we store the event, your answer and when you gave it. Other people see only how many are
+        going and interested, never who. Clearing your answer deletes it; it is also deleted when
+        the event is removed or you delete your account.</td>
+    <td>Only when you answer Going or Interested</td>
+  </tr>
+  <tr>
     <td>Invites and referrals</td>
     <td><p>Every account has a referral code, used in your invite link. When someone signs up
         through it, we record who invited them, so that both of you get the invite reward once the
@@ -179,7 +202,8 @@ the website at pickleague.club.</p>
     <td>A record of every change to your pickle balance (what you earned, spent or gave, and why),
         your badges and achievements, and, in My Place, the decor you own and which pieces are on
         show. My Place is visible to your friends by default; you can make it <strong>Only
-        me</strong>, and blocked players never see it. Your pickle history is visible only to you.
+        me</strong>, and blocked players never see it. We keep no list of who visits a My Place,
+        yours or anyone else&rsquo;s. Your pickle history is visible only to you.
         Your pickle history and My Place are deleted with your account.</td>
     <td>When pickles change hands, you earn a badge, or you decorate My Place</td>
   </tr>
