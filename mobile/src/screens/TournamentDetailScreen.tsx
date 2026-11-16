@@ -24,7 +24,7 @@ import { useAsyncPress } from '@just-messin-around/expo-foundation/hooks';
 import { RootStackParamList } from '../types';
 import { isTournamentPrivileged, requiresPartner, bracketReleaseLabel } from '../lib/tournamentRole';
 import { FORMAT_META } from '../lib/tournament';
-import { WAGERS_ENABLED } from '../lib/features';
+import { PICKLE_POT_ENABLED, WAGERS_ENABLED } from '../lib/features';
 import { trackSectionToggle } from '../lib/analytics';
 import { finalRankOf, podiumFromFinalRanks } from '../lib/tournamentStandings';
 import AppDateTimePicker from '../components/AppDateTimePicker';
@@ -729,7 +729,7 @@ export default function TournamentDetailScreen({ navigation, route }: Props) {
   const ante = tournament.pickle_ante ?? 0;
   const structure = tournament.payout_structure ?? [60, 25, 15];
   // Hidden for non-organizers when there is nothing in it (plan section 5).
-  const potShown = isPriv || pool > 0 || ante > 0;
+  const potShown = PICKLE_POT_ENABLED && (isPriv || pool > 0 || ante > 0);
   const potSummary = [picklesLabel(pool), ante > 0 ? `${ante} ante` : null, `${structure.join('/')}% payout`]
     .filter(Boolean).join(', ');
 

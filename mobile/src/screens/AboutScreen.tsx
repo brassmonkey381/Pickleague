@@ -9,6 +9,7 @@ import { FONT, textStyles } from '@just-messin-around/expo-foundation/typography
 import { RootStackParamList } from '../types';
 import { useTheme } from '../lib/ThemeContext';
 import { GUIDES, guideUrl } from '../data/guides';
+import { SUPPORT_EMAIL } from '../lib/moderation';
 
 type Props = { navigation: NativeStackNavigationProp<RootStackParamList, 'About'> };
 
@@ -51,6 +52,26 @@ export default function AboutScreen({}: Props) {
             <Icon name="chevron-right" size={18} color={c.textSub} style={S.chevron} />
           </Pressable>
         ))}
+      </Panel>
+
+      {/* (PKL-030) Published contact details, as App Review guideline 1.2 asks. */}
+      <Panel padded={SPACE.lg} style={S.card}>
+        <SectionHeader title="Help" size="title" style={S.sectionHead} />
+        <Pressable
+          onPress={() => { void Linking.openURL(`mailto:${SUPPORT_EMAIL}`).catch(() => {}); }}
+          accessibilityRole="link"
+          accessibilityLabel={`Email support at ${SUPPORT_EMAIL}`}
+          style={({ pressed }) => [S.valueRow, S.valueRowLast, pressed && S.pressed]}
+        >
+          <View style={S.valueTile}>
+            <Icon name="mail" size={18} color={c.primary} />
+          </View>
+          <View style={S.valueText}>
+            <Text style={t.title}>Email support</Text>
+            <Text style={[t.sub, S.valueDesc]} selectable>{SUPPORT_EMAIL}</Text>
+          </View>
+          <Icon name="chevron-right" size={18} color={c.textSub} style={S.chevron} />
+        </Pressable>
       </Panel>
 
       <Panel padded={SPACE.lg} style={S.card}>

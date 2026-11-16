@@ -13,7 +13,7 @@ import ConfirmModal from './ConfirmModal';
 import StatusBanner from './StatusBanner';
 import { useStatusMessage } from '../lib/useStatusMessage';
 import MultiUserPickerModal, { MultiPickedUser } from './MultiUserPickerModal';
-import { DISCOVER_ENABLED } from '../lib/features';
+import { DISCOVER_ENABLED, PICKLE_POT_ENABLED } from '../lib/features';
 import { Button, KeyboardTextInput } from '@just-messin-around/expo-foundation/forms';
 import { useAsyncPress } from '@just-messin-around/expo-foundation/hooks';
 import { Icon } from '@just-messin-around/expo-foundation/icons';
@@ -385,7 +385,7 @@ export default function InviteCodeManager({ scopeType, scopeId, scopeName, tourn
               onChangeText={setMaxUsesInput}
             />
 
-            {scopeType === 'tournament' && (
+            {PICKLE_POT_ENABLED && scopeType === 'tournament' && (
               <>
                 <Text style={[S.modalLabel, { marginTop: SPACE.md }]}>Pickle subsidy per redemption</Text>
                 <Text style={S.modalHint}>

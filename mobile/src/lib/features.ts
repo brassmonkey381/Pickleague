@@ -40,6 +40,26 @@ const PREVIEW = process.env.EXPO_PUBLIC_FEATURE_PREVIEW === '1';
 export const WAGERS_ENABLED = false;
 
 /**
+ * Pickle pots (PKL-030, Brian 2026-11-15: "don't mention antes, and we can
+ * hide antes if need be for this build"). Off: no "Pickle Pot", "Entry Ante"
+ * or "Payout Structure" when creating or editing a tournament, no Pot section
+ * on a tournament or season, and no pickle subsidy on tournament invite codes.
+ * The server side is unchanged, and an ante already set on a tournament still
+ * shows on its chip and join card (it is still charged).
+ *
+ * To re-enable: flip to true in a build whose App Review notes describe the
+ * entry ante and pot.
+ */
+export const PICKLE_POT_ENABLED = false;
+
+/**
+ * Court Pass "Premium track coming soon" row (PKL-030: hidden in the store
+ * build; App Review 2.1(a) treats "coming soon" as unfinished). Off: the
+ * premium lane and its row don't show. Flip to true when premium is real.
+ */
+export const COURT_PASS_PREMIUM_ROW_ENABLED = false;
+
+/**
  * Friends at the courts (docs/play-sessions-presence.md, Phase 1): the Friends
  * screen, friend requests, FriendButton / FriendsLink, Home "Friends at the
  * courts", the crowd line, the Notifications "Friends" chip, the "Friend

@@ -18,6 +18,7 @@
 //     price, a buy / upgrade / notify button or a date (lib/courtPassCopy).
 //   - Between passes: "Next Court Pass starts <date>" in the viewer's zone.
 import React from 'react';
+import { COURT_PASS_PREMIUM_ROW_ENABLED } from '../lib/features';
 import { View, Text, ScrollView, StyleSheet } from 'react-native';
 import type { NativeStackScreenProps } from '@react-navigation/native-stack';
 import { RewardTrack } from '@just-messin-around/expo-foundation/gamification';
@@ -214,7 +215,7 @@ export default function CourtPassScreen({ navigation }: Props) {
             </ScrollView>
           ) : (
             <RewardTrack
-              model={model}
+              model={COURT_PASS_PREMIUM_ROW_ENABLED ? model : { ...model, premiumShown: false }}
               renderRewardArt={renderArt}
               onPressReward={setDetail}
               premiumTitle={COURT_PASS_PREMIUM_TITLE}

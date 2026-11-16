@@ -42,7 +42,7 @@ import ConfirmModal from '../components/ConfirmModal';
 import { useStatusMessage } from '../lib/useStatusMessage';
 import ActionSheetModal from '../components/ActionSheetModal';
 import WagerProposeModal from '../components/WagerProposeModal';
-import { WAGERS_ENABLED } from '../lib/features';
+import { PICKLE_POT_ENABLED, WAGERS_ENABLED } from '../lib/features';
 import { WagerSubject } from '../lib/wager';
 import { useRefresh } from '../lib/useRefresh';
 import AppRefreshControl from '../components/AppRefreshControl';
@@ -748,7 +748,7 @@ function SeasonStandingsBody({ navigation, route, seasonId, leagueId }: Props & 
               </View>
             )}
             {/* The pot's Contribute / Award / Distribute live in the card. */}
-            <PicklePotCard
+            {PICKLE_POT_ENABLED && <PicklePotCard
               scopeType="season"
               scopeId={seasonId}
               scopeLabel="Season"
@@ -758,7 +758,7 @@ function SeasonStandingsBody({ navigation, route, seasonId, leagueId }: Props & 
               canDistribute={finals.length > 0}
               members={potMembers}
               onChange={() => load()}
-            />
+            />}
           </CollapsibleSection>
         )}
 
@@ -823,7 +823,7 @@ function SeasonStandingsBody({ navigation, route, seasonId, leagueId }: Props & 
         </View>
 
         {/* ── Pot (non-admins: only when it holds pickles; admins have it in Manage) ── */}
-        {!privileged && pool > 0 && (
+        {PICKLE_POT_ENABLED && !privileged && pool > 0 && (
           <View style={S.section}>
             <CollapsibleSection
               compact

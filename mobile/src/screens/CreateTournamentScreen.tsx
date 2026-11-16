@@ -1,5 +1,6 @@
 import { SectionHeader as KitSectionHeader } from '@just-messin-around/expo-foundation/ui';
 import React, { useState, useEffect, useRef } from 'react';
+import { PICKLE_POT_ENABLED } from '../lib/features';
 import {
   ScrollView, View, Text, TextInput, TouchableOpacity,
   StyleSheet,
@@ -698,7 +699,8 @@ export default function CreateTournamentScreen({ navigation, route }: Props) {
         </TouchableOpacity>
         <Text style={S.hint}>After this, players can no longer request to join. Non-registered players get a reminder 6 hours before it closes.</Text>
 
-        {/* ── Pickle pot ── */}
+        {/* ── Pickle pot ── (PICKLE_POT_ENABLED; off: ante stays 0, payout the default) */}
+        {PICKLE_POT_ENABLED ? (<>
         <SectionHeader iconName="pickle" title="Pickle Pot" S={S} />
 
         <Text style={S.label}>Entry Ante</Text>
@@ -725,6 +727,7 @@ export default function CreateTournamentScreen({ navigation, route }: Props) {
         <Text style={S.hint}>
           Comma-separated percentages for top finishers (must sum to 100). Default is 60% / 25% / 15% for 1st / 2nd / 3rd. Locked once registration closes.
         </Text>
+        </>) : null}
 
         {/* ── Name ── (auto-generated; manually editable) */}
         <SectionHeader title="Name" S={S} />

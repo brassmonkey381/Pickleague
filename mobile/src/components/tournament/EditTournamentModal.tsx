@@ -1,4 +1,5 @@
 import React from 'react';
+import { PICKLE_POT_ENABLED } from '../../lib/features';
 import { View, Text, TouchableOpacity, Modal, ScrollView, TextInput, Platform } from 'react-native';
 import { KeyboardTextInput } from '@just-messin-around/expo-foundation/forms';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
@@ -141,6 +142,7 @@ export default function EditTournamentModal({
           maxLength={4}
         />
 
+        {PICKLE_POT_ENABLED ? (<>
         <Text style={S.editFieldLabel}>Entry ante (pickles)</Text>
         <KeyboardTextInput
           style={[S.editInput, webInputFontFloor(S.editInput)]}
@@ -161,6 +163,7 @@ export default function EditTournamentModal({
           placeholderTextColor={c.textMuted}
           maxLength={40}
         />
+        </>) : null}
 
         <Text style={S.editFieldLabel}>Seeding mode</Text>
         <View style={{ flexDirection: 'row', gap: SPACE.sm }}>
