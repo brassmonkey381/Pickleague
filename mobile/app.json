@@ -94,7 +94,7 @@
     },
     "owner": "brassmonkey381",
     "runtimeVersion": {
-      "policy": "appVersion"
+      "policy": "fingerprint"
     },
     "updates": {
       "url": "https://u.expo.dev/a6b4311e-5bd8-4fab-bc6d-51ad44bfbe7c"
