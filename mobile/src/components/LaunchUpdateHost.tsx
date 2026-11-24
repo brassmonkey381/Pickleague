@@ -1,3 +1,7 @@
+// PKL-083 (kit 1.131): cold start checks and waits up to 5 s in all behind the splash ("Getting the latest version"
+// after 0.7 s); slow or offline, the app opens on what it has. A resume after 30+ min downloads in the background and
+// reloads only when nothing holds reloads (lib/reloadSafety: a form on screen, a play session); otherwise the
+// "Update ready" banner offers Refresh. Earlier notes:
 // Applies over-the-air updates on its own (foundation 1.49 LaunchUpdateGate),
 // replacing the "A Pickleague update is ready. Restart?" banner. The check
 // starts on the first frame, behind the animated splash; if it is still going
@@ -8,19 +12,17 @@
 // would interrupt the session on screen.
 import React from 'react';
 import { StyleSheet, Text, View } from 'react-native';
-import { LaunchUpdateGate } from '@just-messin-around/expo-foundation/ui';
+import { LaunchUpdateGate } from '@just-messin-around/expo-foundation/ui/update';
+import { isSafeToReload, subscribeReloadSafety } from '@just-messin-around/expo-foundation/platform';
 import { BallIcon } from './PickleIcons';
 // The still is the splash's last frame: its colours and styles come from the
 // splash itself (brand art, theme-invariant), so the two cannot drift apart.
 import { SPLASH, splashStyles } from './SplashScreen';
-import { playSession } from '../lib/playSession';
 
 // Just under components/SplashScreen (its container sits at zIndex 999).
 const UNDER_SPLASH = 998;
 // Ball 72 + 24 gap + title ~44 + 12 gap + tagline ~18.
 const MARK_HEIGHT = 170;
-
-const canApply = () => playSession.get().status === 'idle';
 
 function SplashStill() {
   return (
@@ -42,7 +44,8 @@ export default function LaunchUpdateHost() {
       markHeight={MARK_HEIGHT}
       zIndex={UNDER_SPLASH}
       textColor={SPLASH.status}
-      canApply={canApply}
+      isSafeToReload={isSafeToReload}
+      subscribeReloadSafety={subscribeReloadSafety}
     />
   );
 }

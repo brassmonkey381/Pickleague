@@ -1,23 +1,36 @@
 import { describe, expect, it, vi } from 'vitest';
-vi.mock('../navigationRef', () => ({ navigationRef: { isReady: () => false, getCurrentRoute: () => undefined } }));
-import { holdReload, isSafeToReload, reloadSafeFor } from '../reloadSafety';
+// The kit's /platform barrel pulls in react-native; use its reload-safety module alone.
+vi.mock('@just-messin-around/expo-foundation/platform', () => import('../../../node_modules/@just-messin-around/expo-foundation/src/platform/reloadSafety'));
+vi.mock('../playSession', () => {
+  let status = 'idle'; const subs: ((s: { status: string }) => void)[] = [];
+  return { playSession: { get: () => ({ status }), subscribe: (fn: (s: { status: string }) => void) => { subs.push(fn); return () => {}; },
+    _set: (s: string) => { status = s; subs.forEach((f) => f({ status })); } } };
+});
+import { isSafeToReload, reloadBlockers } from '@just-messin-around/expo-foundation/platform';
+import { routeBlocksReload, syncRouteReloadHold, watchPlayReloadHold } from '../reloadSafety';
+import { playSession } from '../playSession';
 
-describe('reloadSafety (PKL-083)', () => {
-  it('is safe on browsing screens', () => {
-    expect(reloadSafeFor('Home', 0)).toBe(true);
-    expect(reloadSafeFor('TournamentDetail', 0)).toBe(true);
-    expect(reloadSafeFor(undefined, 0)).toBe(true);
+describe('reloadSafety (PKL-083, kit 1.131 holds)', () => {
+  it('forms block reloads, browsing screens do not', () => {
+    expect(routeBlocksReload('MatchEntry')).toBe(true);
+    expect(routeBlocksReload('CreateTournament')).toBe(true);
+    expect(routeBlocksReload('Home')).toBe(false);
+    expect(routeBlocksReload(undefined)).toBe(false);
   });
-  it('is unsafe mid score entry, a form or tournament setup', () => {
-    expect(reloadSafeFor('MatchEntry', 0)).toBe(false);
-    expect(reloadSafeFor('CreateTournament', 0)).toBe(false);
-    expect(reloadSafeFor('CreateEvent', 0)).toBe(false);
-  });
-  it('a hold blocks reloads until released', () => {
+  it('the route hold follows navigation', () => {
     expect(isSafeToReload()).toBe(true);
-    const release = holdReload('sheet');
+    syncRouteReloadHold('MatchEntry');
     expect(isSafeToReload()).toBe(false);
-    release();
+    syncRouteReloadHold('CreateTournament');
+    expect(reloadBlockers().length).toBe(1);
+    syncRouteReloadHold('Home');
+    expect(isSafeToReload()).toBe(true);
+  });
+  it('a running play session holds reloads', () => {
+    watchPlayReloadHold();
+    (playSession as unknown as { _set: (s: string) => void })._set('active');
+    expect(isSafeToReload()).toBe(false);
+    (playSession as unknown as { _set: (s: string) => void })._set('idle');
     expect(isSafeToReload()).toBe(true);
   });
 });

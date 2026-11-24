@@ -8,6 +8,8 @@ import { SPACE } from '@just-messin-around/expo-foundation/styles';
 import { supabase } from '../lib/supabase';
 import { RootStackParamList } from '../types';
 import SplashScreen from '../components/SplashScreen';
+import { syncRouteReloadHold, watchPlayReloadHold } from '../lib/reloadSafety';
+import { UpdateReadyBanner } from '@just-messin-around/expo-foundation/ui/update';
 import ContinueInAppBanner from '../components/ContinueInAppBanner';
 import { isUpdateRequired } from '../lib/minVersion';
 import { useTheme } from '../lib/ThemeContext';
@@ -255,6 +257,9 @@ export default function AppNavigator() {
   // read simply leaves this false forever, which is the outcome we want.
   const [updateRequired, setUpdateRequired] = useState(false);
   const nativeVersion = getNativeBuild().version;
+  // PKL-083: a running play session holds update reloads (kit reload safety).
+  useEffect(() => watchPlayReloadHold(), []);
+
   useEffect(() => {
     let cancelled = false;
     void (async () => {
@@ -411,10 +416,12 @@ export default function AppNavigator() {
               // First-party analytics: the landing screen (also records the session's
               // landing_route, campaign query included).
               trackScreen(navigationRef.getCurrentRoute()?.name);
+              syncRouteReloadHold(navigationRef.getCurrentRoute()?.name);
               navRouteChanged.emit();
             }}
             onStateChange={() => {
               trackScreen(navigationRef.getCurrentRoute()?.name);
+              syncRouteReloadHold(navigationRef.getCurrentRoute()?.name);
               navRouteChanged.emit();
             }}
           >
@@ -606,6 +613,8 @@ export default function AppNavigator() {
           launch and after 30+ min away (never mid-session). Null when there's
           nothing to apply, on web and in dev. */}
       <LaunchUpdateHost />
+      {/* PKL-083: a resume update that couldn't reload yet: "Update ready." + Refresh. */}
+      <UpdateReadyBanner />
       {/* Court arrival: watched courts, stale "At X?" notices and the
           once-a-minute check-in prompt monitor (renders nothing). */}
       {!updateRequired && phase === 'ready' && <CourtArrivalHost userId={session?.user.id ?? null} />}
