@@ -39,6 +39,7 @@ import CourtArrivalSettingsPanel from '../components/CourtArrivalSettingsPanel';
 import { clearArrivalTrace, readArrivalTrace, type ArrivalTraceEvent } from '../lib/courtArrivalTrace';
 import { endPresenceForSignOut } from '../lib/signOutPresence';
 import { trackSectionToggle } from '../lib/analytics';
+import { WRITE_REVIEW_URL } from '../lib/rating';
 import { useAsyncPress } from '@just-messin-around/expo-foundation/hooks';
 import {
   DEFAULT_PREFS,
@@ -614,6 +615,16 @@ export default function SettingsScreen({ navigation, route }: Props) {
           desc="What we collect, and what we don't"
           onPress={() => Linking.openURL('https://www.pickleague.club/privacy')}
         />
+        {WRITE_REVIEW_URL && (
+          <>
+            <Divider S={S} />
+            <SettingActionRow
+              label="Rate Pickleague"
+              desc="Write a review on the App Store"
+              onPress={() => { if (WRITE_REVIEW_URL) void Linking.openURL(WRITE_REVIEW_URL); }}
+            />
+          </>
+        )}
         <Divider S={S} />
         <View style={S.row}>
           <Text style={[S.rowLabel, S.rowText]}>Version</Text>

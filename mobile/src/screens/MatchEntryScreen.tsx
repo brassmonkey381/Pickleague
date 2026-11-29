@@ -26,6 +26,7 @@ import TournamentPickerModal, { PickableTournament } from '../components/Tournam
 import { sbCall, requireUserId, currentUserId, classifySbError } from '@just-messin-around/expo-foundation/supabase';
 import { scoreSaveRetryOn, SCORE_SAVE_TIMEOUT_MS } from '../lib/scoreSaveRetry';
 import { withTimeout } from '@just-messin-around/expo-foundation/platform';
+import { noteRatingMoment } from '../lib/rating';
 import { useToast } from '../lib/useToast';
 import { shortTime } from '../lib/agenda';
 import { isPlayStartQueued, noteMatchRecorded, playSession } from '../lib/playSession';
@@ -639,7 +640,8 @@ export default function MatchEntryScreen({ navigation, route }: Props) {
           .eq('id', tournamentMatchId), { retryOn: scoreSaveRetryOn(), timeoutMs: SCORE_SAVE_TIMEOUT_MS });
         setSubmitted(true);
         status.success(dreambreaker ? 'Dreambreaker recorded. The winner takes the matchup.' : 'Tournament match recorded. PLUPR updated.');
-        navTimer.current = setTimeout(() => navigation.goBack(), 1500);
+        // A recorded score is a good moment for the rating prompt, asked once the screen has closed.
+        navTimer.current = setTimeout(() => { navigation.goBack(); noteRatingMoment(); }, 1500);
         return;
       }
 
@@ -817,7 +819,7 @@ export default function MatchEntryScreen({ navigation, route }: Props) {
       // before the screen pops, upgrades the banner with a "keep going" line
       // when the entering user is 50–99% toward an unearned badge.
       status.success(baseMsg);
-      navTimer.current = setTimeout(() => navigation.goBack(), storedConfirmed ? 1500 : 3500);
+      navTimer.current = setTimeout(() => { navigation.goBack(); noteRatingMoment(); }, storedConfirmed ? 1500 : 3500);
       computeBadgeProgress(enteringUid)
         .then(progress => {
           const close = progress.find(p => !p.earned && !p.perLeague && p.pct >= 0.5 && p.pct < 1);
