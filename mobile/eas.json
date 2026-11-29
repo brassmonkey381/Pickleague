@@ -12,7 +12,12 @@
     "preview": {
       "distribution": "internal",
       "channel": "preview",
-      "ios": { "simulator": true }
+      "ios": {
+        "simulator": true
+      },
+      "android": {
+        "buildType": "apk"
+      }
     },
     "production": {
       "autoIncrement": true,
@@ -22,6 +27,9 @@
       },
       "env": {
         "EXPO_PUBLIC_SITE_URL": "https://pickleague.club"
+      },
+      "android": {
+        "buildType": "app-bundle"
       }
     }
   },
@@ -30,6 +38,11 @@
       "ios": {
         "ascAppId": "6796130870",
         "appleTeamId": "WJ7Y8W9WKC"
+      },
+      "android": {
+        "serviceAccountKeyPath": "./play-service-account.json",
+        "track": "internal",
+        "releaseStatus": "draft"
       }
     }
   }

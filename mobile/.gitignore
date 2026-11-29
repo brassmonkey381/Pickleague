@@ -44,3 +44,7 @@ yarn-error.*
 # the Firebase project/sender identifiers. Supplied to builds as the EAS file
 # variable GOOGLE_SERVICES_JSON — see docs/android-fcm-setup.md.
 google-services.json
+
+# Google Play service account (EAS Submit). Secret: never commit.
+play-service-account.json
+fcm-service-account.json

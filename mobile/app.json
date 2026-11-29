@@ -43,12 +43,343 @@
         "android.permission.ACCESS_FINE_LOCATION",
         "android.permission.ACCESS_COARSE_LOCATION",
         "android.permission.READ_CONTACTS",
-        "android.permission.ACCESS_BACKGROUND_LOCATION",
-        "android.permission.FOREGROUND_SERVICE",
-        "android.permission.FOREGROUND_SERVICE_LOCATION"
+        "android.permission.ACCESS_BACKGROUND_LOCATION"
       ],
       "blockedPermissions": [
-        "android.permission.WRITE_CONTACTS"
+        "android.permission.WRITE_CONTACTS",
+        "android.permission.FOREGROUND_SERVICE_LOCATION"
+      ],
+      "intentFilters": [
+        {
+          "action": "VIEW",
+          "autoVerify": true,
+          "category": [
+            "BROWSABLE",
+            "DEFAULT"
+          ],
+          "data": [
+            {
+              "scheme": "https",
+              "host": "pickleague.club",
+              "pathPrefix": "/about"
+            },
+            {
+              "scheme": "https",
+              "host": "pickleague.club",
+              "pathPrefix": "/achievements"
+            },
+            {
+              "scheme": "https",
+              "host": "pickleague.club",
+              "pathPrefix": "/availability"
+            },
+            {
+              "scheme": "https",
+              "host": "pickleague.club",
+              "pathPrefix": "/blocked-players"
+            },
+            {
+              "scheme": "https",
+              "host": "pickleague.club",
+              "pathPrefix": "/bookmarks"
+            },
+            {
+              "scheme": "https",
+              "host": "pickleague.club",
+              "pathPrefix": "/check-email"
+            },
+            {
+              "scheme": "https",
+              "host": "pickleague.club",
+              "pathPrefix": "/claim"
+            },
+            {
+              "scheme": "https",
+              "host": "pickleague.club",
+              "pathPrefix": "/court-pass"
+            },
+            {
+              "scheme": "https",
+              "host": "pickleague.club",
+              "pathPrefix": "/courts"
+            },
+            {
+              "scheme": "https",
+              "host": "pickleague.club",
+              "pathPrefix": "/discover"
+            },
+            {
+              "scheme": "https",
+              "host": "pickleague.club",
+              "pathPrefix": "/drill"
+            },
+            {
+              "scheme": "https",
+              "host": "pickleague.club",
+              "pathPrefix": "/events"
+            },
+            {
+              "scheme": "https",
+              "host": "pickleague.club",
+              "pathPrefix": "/g"
+            },
+            {
+              "scheme": "https",
+              "host": "pickleague.club",
+              "pathPrefix": "/gift-pickles"
+            },
+            {
+              "scheme": "https",
+              "host": "pickleague.club",
+              "pathPrefix": "/leagues"
+            },
+            {
+              "scheme": "https",
+              "host": "pickleague.club",
+              "pathPrefix": "/login"
+            },
+            {
+              "scheme": "https",
+              "host": "pickleague.club",
+              "pathPrefix": "/match-entry"
+            },
+            {
+              "scheme": "https",
+              "host": "pickleague.club",
+              "pathPrefix": "/matches"
+            },
+            {
+              "scheme": "https",
+              "host": "pickleague.club",
+              "pathPrefix": "/notifications"
+            },
+            {
+              "scheme": "https",
+              "host": "pickleague.club",
+              "pathPrefix": "/pickles"
+            },
+            {
+              "scheme": "https",
+              "host": "pickleague.club",
+              "pathPrefix": "/place"
+            },
+            {
+              "scheme": "https",
+              "host": "pickleague.club",
+              "pathPrefix": "/play"
+            },
+            {
+              "scheme": "https",
+              "host": "pickleague.club",
+              "pathPrefix": "/players"
+            },
+            {
+              "scheme": "https",
+              "host": "pickleague.club",
+              "pathPrefix": "/profile"
+            },
+            {
+              "scheme": "https",
+              "host": "pickleague.club",
+              "pathPrefix": "/public-events"
+            },
+            {
+              "scheme": "https",
+              "host": "pickleague.club",
+              "pathPrefix": "/register"
+            },
+            {
+              "scheme": "https",
+              "host": "pickleague.club",
+              "pathPrefix": "/scoring-algo"
+            },
+            {
+              "scheme": "https",
+              "host": "pickleague.club",
+              "pathPrefix": "/seasons"
+            },
+            {
+              "scheme": "https",
+              "host": "pickleague.club",
+              "pathPrefix": "/settings"
+            },
+            {
+              "scheme": "https",
+              "host": "pickleague.club",
+              "pathPrefix": "/shop"
+            },
+            {
+              "scheme": "https",
+              "host": "pickleague.club",
+              "pathPrefix": "/tournaments"
+            },
+            {
+              "scheme": "https",
+              "host": "pickleague.club",
+              "pathPrefix": "/unlock-progress"
+            },
+            {
+              "scheme": "https",
+              "host": "www.pickleague.club",
+              "pathPrefix": "/about"
+            },
+            {
+              "scheme": "https",
+              "host": "www.pickleague.club",
+              "pathPrefix": "/achievements"
+            },
+            {
+              "scheme": "https",
+              "host": "www.pickleague.club",
+              "pathPrefix": "/availability"
+            },
+            {
+              "scheme": "https",
+              "host": "www.pickleague.club",
+              "pathPrefix": "/blocked-players"
+            },
+            {
+              "scheme": "https",
+              "host": "www.pickleague.club",
+              "pathPrefix": "/bookmarks"
+            },
+            {
+              "scheme": "https",
+              "host": "www.pickleague.club",
+              "pathPrefix": "/check-email"
+            },
+            {
+              "scheme": "https",
+              "host": "www.pickleague.club",
+              "pathPrefix": "/claim"
+            },
+            {
+              "scheme": "https",
+              "host": "www.pickleague.club",
+              "pathPrefix": "/court-pass"
+            },
+            {
+              "scheme": "https",
+              "host": "www.pickleague.club",
+              "pathPrefix": "/courts"
+            },
+            {
+              "scheme": "https",
+              "host": "www.pickleague.club",
+              "pathPrefix": "/discover"
+            },
+            {
+              "scheme": "https",
+              "host": "www.pickleague.club",
+              "pathPrefix": "/drill"
+            },
+            {
+              "scheme": "https",
+              "host": "www.pickleague.club",
+              "pathPrefix": "/events"
+            },
+            {
+              "scheme": "https",
+              "host": "www.pickleague.club",
+              "pathPrefix": "/g"
+            },
+            {
+              "scheme": "https",
+              "host": "www.pickleague.club",
+              "pathPrefix": "/gift-pickles"
+            },
+            {
+              "scheme": "https",
+              "host": "www.pickleague.club",
+              "pathPrefix": "/leagues"
+            },
+            {
+              "scheme": "https",
+              "host": "www.pickleague.club",
+              "pathPrefix": "/login"
+            },
+            {
+              "scheme": "https",
+              "host": "www.pickleague.club",
+              "pathPrefix": "/match-entry"
+            },
+            {
+              "scheme": "https",
+              "host": "www.pickleague.club",
+              "pathPrefix": "/matches"
+            },
+            {
+              "scheme": "https",
+              "host": "www.pickleague.club",
+              "pathPrefix": "/notifications"
+            },
+            {
+              "scheme": "https",
+              "host": "www.pickleague.club",
+              "pathPrefix": "/pickles"
+            },
+            {
+              "scheme": "https",
+              "host": "www.pickleague.club",
+              "pathPrefix": "/place"
+            },
+            {
+              "scheme": "https",
+              "host": "www.pickleague.club",
+              "pathPrefix": "/play"
+            },
+            {
+              "scheme": "https",
+              "host": "www.pickleague.club",
+              "pathPrefix": "/players"
+            },
+            {
+              "scheme": "https",
+              "host": "www.pickleague.club",
+              "pathPrefix": "/profile"
+            },
+            {
+              "scheme": "https",
+              "host": "www.pickleague.club",
+              "pathPrefix": "/public-events"
+            },
+            {
+              "scheme": "https",
+              "host": "www.pickleague.club",
+              "pathPrefix": "/register"
+            },
+            {
+              "scheme": "https",
+              "host": "www.pickleague.club",
+              "pathPrefix": "/scoring-algo"
+            },
+            {
+              "scheme": "https",
+              "host": "www.pickleague.club",
+              "pathPrefix": "/seasons"
+            },
+            {
+              "scheme": "https",
+              "host": "www.pickleague.club",
+              "pathPrefix": "/settings"
+            },
+            {
+              "scheme": "https",
+              "host": "www.pickleague.club",
+              "pathPrefix": "/shop"
+            },
+            {
+              "scheme": "https",
+              "host": "www.pickleague.club",
+              "pathPrefix": "/tournaments"
+            },
+            {
+              "scheme": "https",
+              "host": "www.pickleague.club",
+              "pathPrefix": "/unlock-progress"
+            }
+          ]
+        }
       ]
     },
     "web": {
@@ -61,7 +392,8 @@
           "locationWhenInUsePermission": "Pickleague uses your location to show courts near you, to look for a court you're at for check-in prompts, and to confirm you're at a court when you check in or start a play session there.",
           "locationAlwaysAndWhenInUsePermission": "At courts you've starred, Pickleague can check you in automatically when you arrive and stay a minute (leave within 5 minutes and it doesn't count). Otherwise it only sends check-in prompts. At a court where you saved a QR code, it lets you open that code with one tap when you arrive. You can turn this off in Settings.",
           "isIosBackgroundLocationEnabled": true,
-          "isAndroidBackgroundLocationEnabled": true
+          "isAndroidBackgroundLocationEnabled": true,
+          "isAndroidForegroundServiceEnabled": false
         }
       ],
       "@react-native-community/datetimepicker",
