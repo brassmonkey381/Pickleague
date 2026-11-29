@@ -661,7 +661,7 @@ export default function TournamentDetailScreen({ navigation, route }: Props) {
   const view = youCardView(kind, {
     isFull,
     spotsLeft: tournament.max_players != null ? Math.max(0, tournament.max_players - approved.length) : null,
-    ante: tournament.pickle_ante ?? 0,
+    ante: PICKLE_POT_ENABLED ? tournament.pickle_ante ?? 0 : 0, // the store build hides antes (PKL-030)
     closesLabel: tournament.registration_closes_at && !regClosed
       ? `closes ${new Date(tournament.registration_closes_at).toLocaleDateString(undefined, { month: 'short', day: 'numeric' })}`
       : null,
@@ -706,7 +706,7 @@ export default function TournamentDetailScreen({ navigation, route }: Props) {
       names: p.userIds.map(td.playerName).join(' & '),
       isMe: !!myUserId && p.userIds.includes(myUserId),
     })),
-    payoutLine: pool > 0
+    payoutLine: PICKLE_POT_ENABLED && pool > 0
       ? (tournament.champion_payout_applied_at ? `${picklesLabel(pool)} pot paid out` : `${picklesLabel(pool)} pot, payout pending`)
       : null,
     // The big Share callout under the You card has it (PKL-013).

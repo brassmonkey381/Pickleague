@@ -42,6 +42,7 @@ import { SPACE, SMALL_TEXT_MAX_SCALE } from '@just-messin-around/expo-foundation
 import { FONT, textStyles } from '@just-messin-around/expo-foundation/typography';
 import { Tournament, RootStackParamList } from '../types';
 import { FORMAT_META } from '../lib/tournament';
+import { PICKLE_POT_ENABLED } from '../lib/features';
 import { TOTAL_CELLS } from '../lib/availability';
 import { isGodmodeUserId, countActiveOwnedTournaments } from '../lib/godmode';
 import { useTheme } from '../lib/ThemeContext';
@@ -633,12 +634,13 @@ export default function TournamentsScreen({ navigation, route, active = true, ro
       kind: 'single',
       options: [{ value: 'any', label: 'Any' }, { value: 'open', label: 'Spots left' }],
     },
-    {
+    // The store build hides antes, so there is nothing to filter by (PKL-030).
+    ...(PICKLE_POT_ENABLED ? [{
       key: 'entry',
       title: 'Entry',
-      kind: 'single',
+      kind: 'single' as const,
       options: [{ value: 'any', label: 'Any' }, { value: 'free', label: 'Free' }, { value: 'ante', label: 'Pickle ante' }],
-    },
+    }] : []),
     {
       key: 'distance',
       title: 'Distance',

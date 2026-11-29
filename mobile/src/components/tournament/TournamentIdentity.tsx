@@ -36,6 +36,7 @@ import { Tournament } from '../../types';
 import { FORMAT_META } from '../../lib/tournament';
 import { displayCourtName } from '../../lib/courtNickname';
 import { statusPill } from './tournamentModel';
+import { PICKLE_POT_ENABLED } from '../../lib/features';
 
 export type TournamentIdentityProps = {
   tournament: Tournament;
@@ -117,7 +118,7 @@ export default function TournamentIdentity({
             <Chip {...chipProps} iconName="group" label={players} />
           </View>
         ) : null}
-        {(t.pickle_ante ?? 0) > 0 ? <Chip {...chipProps} iconName="pickle" label={`${t.pickle_ante} ante`} tone="success" /> : null}
+        {PICKLE_POT_ENABLED && (t.pickle_ante ?? 0) > 0 ? <Chip {...chipProps} iconName="pickle" label={`${t.pickle_ante} ante`} tone="success" /> : null}
         <Chip
           {...chipProps}
           hitBox
