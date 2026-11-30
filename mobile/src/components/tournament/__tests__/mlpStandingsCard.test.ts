@@ -64,3 +64,17 @@ describe('PKL-089 MLP standings card', () => {
     expect(d.waitingCount).toBe(1);
   });
 });
+
+describe('bug hunt 11-29 #1: the MLP pool table counts pool games only', () => {
+  const inRound = (g: any, round_type: string) => ({ ...g, round: { round_type, round_number: round_type === 'pool' ? 1 : 5 } });
+  it('a qualifier that loses its semi keeps its pool points', () => {
+    const pool = [inRound(game('p1', 'LC', 'PB', 11, 5), 'pool'), inRound(game('p2', 'KK', 'LC', 11, 9), 'pool')];
+    const semi = inRound(game('s1', 'TSC', 'LC', 11, 0), 'semifinals');
+    const rows = [team('KK', 'B', 1, 0, 4), team('LC', 'B', 1, 1, 5), team('PB', 'B', 0, 1, 6)];
+    const lc = (ms: any[]) => buildStandings(input(rows, ms))!.tables.flatMap(t => t.rows).find(r => r.key === 'LC')!;
+    const before = lc(pool);
+    const after = lc([...pool, semi]);
+    expect([after.pf, after.pa]).toEqual([before.pf, before.pa]);
+    expect([before.pf, before.pa]).toEqual([20, 16]);
+  });
+});

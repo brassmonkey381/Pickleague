@@ -215,6 +215,8 @@ export function buildStandings(i: StandingsInput): StandingsData | null {
       const p = { pf: 0, pa: 0 };
       for (const m of visibleScheduleMatches(i.savedMatches)) {
         if (m.status !== 'completed' || !m.winner_team) continue;
+        // Bug hunt 11-29 #1: the pool table is the pool stage only (rulebook 0.1); playoff games never count in it.
+        if (m.round?.round_type && roundStage(m.round.round_type, t.format) === 'playoff') continue;
         const on1 = [m.team1_player1, m.team1_player2].some(x => !!x && ids.includes(x));
         const on2 = [m.team2_player1, m.team2_player2].some(x => !!x && ids.includes(x));
         if (on1 === on2) continue;
