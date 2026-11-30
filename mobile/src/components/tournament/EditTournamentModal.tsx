@@ -12,6 +12,7 @@ import AppDateTimePicker from '../AppDateTimePicker';
 import { useTournamentDetailStyles } from './styles';
 import type { TournamentDetailState } from './useTournamentDetail';
 import { ToastOutlet } from '@just-messin-around/expo-foundation/toast';
+import { useHoldReload } from '@just-messin-around/expo-foundation/platform';
 
 type Props = Pick<TournamentDetailState,
   | 'showEditModal' | 'setShowEditModal' | 'saveTournamentEdits' | 'editError' | 'savingEdit'
@@ -41,6 +42,8 @@ export default function EditTournamentModal({
   editSeeding, setEditSeeding, showStartPicker, setShowStartPicker,
   editCourts, setEditCourts, editGenderNeutral, setEditGenderNeutral, canChangeGenderNeutral = false,
 }: Props) {
+  // A resume update must not reload the app while edits are typed in (PKL-083 bug hunt #7).
+  useHoldReload(showEditModal, 'form: edit tournament');
   const save = useAsyncPress(saveTournamentEdits);
   const { S, c } = useTournamentDetailStyles();
   // Android draws this Modal under the status bar (edge-to-edge is on, which

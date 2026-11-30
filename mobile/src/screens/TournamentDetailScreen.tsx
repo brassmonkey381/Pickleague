@@ -935,8 +935,10 @@ export default function TournamentDetailScreen({ navigation, route }: Props) {
   const standingsTitle = standings?.groupStage
     ? (tournament.format === 'pool_play' ? 'Pool play, final' : 'Round robin, final')
     : standings?.placement ? 'Standings'
-    : status === 'completed' ? 'Standings'
-    : isMlp && mlpPlayoff && playoffExists ? 'Pool play, final' : 'Standings';
+    // MLP never sets groupStage, so its playoff check comes before "completed": a closed MLP
+    // with a playoff keeps its pool table title and gets no FINAL stamp (rulebook 0.6).
+    : isMlp && mlpPlayoff && playoffExists ? 'Pool play, final'
+    : 'Standings';
   // Brian 2026-11-25 (review v4): a single-stage event that has ended keeps its Standings card, stamped FINAL.
   const standingsStamp = status === 'completed' && !standings?.groupStage && !standings?.placement && standingsTitle === 'Standings' ? 'Final' : undefined;
 
