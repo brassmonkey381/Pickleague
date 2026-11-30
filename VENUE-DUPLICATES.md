@@ -1,3 +1,5 @@
+> DONE in ff21b61 (2026-10-20): _pl_dedupe_venues v2, venue_links + data_venue_links_seed.sql, migration_venue_data_guards.sql. Follow-up: PKL-009.
+
 # Venue duplicates — work order for `scripts/`
 
 **Produced by:** the analytics studio (`../analytics-studio`), 2026-08-09, from a full read of

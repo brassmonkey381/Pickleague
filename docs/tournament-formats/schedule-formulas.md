@@ -1,3 +1,5 @@
+> HISTORICAL. Built/superseded: the playoff_format CHECK now also has top_1_per_pool and top_2_per_pool. Rules: docs/standings-rulebook.md.
+
 # Schedule Formulas & Court Allocation
 
 Canonical quantitative reference for every tournament-format permutation in the 3-axis model (Larger Format + Additional Format + Playoff Format). Covers total match count, round count, max parallelism (= court requirement for fastest run), and an approximate duration estimate.

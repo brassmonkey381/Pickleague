@@ -1,3 +1,5 @@
+> HISTORICAL (status as of 08-05). Superseded by triage items PKL-001 / PKL-030 (iOS 1.0.4 build 15) and AND-011 / AND-014 (Android).
+
 # App Store Go-Live Checklist
 
 Status as of 2026-08-05. Everything under §1/§2 was checked against the current

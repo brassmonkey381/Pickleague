@@ -1,3 +1,5 @@
+> HISTORICAL (05-20 design). Current rules: tiebreak = W-L, then point diff, then the admin's tie order, never head-to-head or rating (PKL-052, lib/tournamentTiebreakers.ts). MLP: ranked by matchups won, decided at 3 (PKL-084/089); the Dreambreaker is built, with all 4 rotating (PKL-086). The approved source is docs/standings-rulebook.md.
+
 # Rotating Partners — Deep Dive
 
 > Covers permutations **RP-1 through RP-4** from

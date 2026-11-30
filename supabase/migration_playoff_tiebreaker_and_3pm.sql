@@ -1,3 +1,5 @@
+-- SUPERSEDED by migration_playoff_shared_places.sql / migration_final_ranks_pool_place.sql (final ranks), migration_tournament_cancelled_and_singles_alerts.sql (generate_playoff_bracket). Its head-to-head tiebreaks are gone (PKL-052); do not read this file as current.
+
 -- migration_playoff_tiebreaker_and_3pm.sql
 --
 -- Two related enhancements to the non-MLP playoff system:

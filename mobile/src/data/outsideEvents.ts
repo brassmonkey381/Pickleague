@@ -39,7 +39,7 @@ export async function listOutsideEvents(opts: { mine?: boolean } = {}): Promise<
   );
 }
 
-/** PKL-081: are outside events shown at all (the launch switch; godmode always)? False until known, so the Events
+/** PKL-081: are outside events shown at all (launch switch only: app_settings.outside_events_live; no godmode bypass since 41c02dc)? False until known, so the Events
  *  tile never flashes in and out. */
 export function useOutsideEventsVisible(): boolean {
   const q = useCachedQuery<boolean>(`${PREFIX}:visible`, async () => !!(await sbCall(() => supabase.rpc('outside_events_visible'), BOUND)),

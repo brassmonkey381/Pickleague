@@ -1,3 +1,5 @@
+-- SUPERSEDED by migration_tournament_tiebreak_admin.sql (_pl_tournament_group_order) and migration_playoff_shared_places.sql. Its head-to-head tiebreaks are gone (PKL-052); do not read this file as current.
+
 -- migration_rotating_partners_tiebreak.sql — PKL-044: rotating-partners ties.
 --
 -- Brian 2026-11-18: "PKL-044: 1 yes, 2 head to head then points difference".

@@ -44,8 +44,9 @@ export const WAGERS_ENABLED = false;
  * hide antes if need be for this build"). Off: no "Pickle Pot", "Entry Ante"
  * or "Payout Structure" when creating or editing a tournament, no Pot section
  * on a tournament or season, and no pickle subsidy on tournament invite codes.
- * The server side is unchanged, and an ante already set on a tournament still
- * shows on its chip and join card (it is still charged).
+ * The server side is unchanged. With the flag off, the ante chip, the You card's
+ * ante/pot lines and the Tournaments Entry filter are hidden too (19862ee); an
+ * ante already set on a tournament is still charged.
  *
  * To re-enable: flip to true in a build whose App Review notes describe the
  * entry ante and pot.

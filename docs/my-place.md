@@ -19,8 +19,9 @@ is the contract the phase 4 screens build against. Server: `supabase/migration_m
 | --- | --- | --- |
 | 1 | Kit `/room` module | expo-foundation 1.78.0 |
 | 2 | This server | `migration_my_place.sql` (applied; checked live 2026-11-03) |
-| 3 | About 30 real items with art (Brian reviews PNGs) | next |
-| 4 | Screens | after phase 3 |
+| 3 | About 30 real items with art (Brian reviews PNGs) | shipped 10-29 (3595e9c) |
+| 4 | Screens | shipped 10-29 (4b3e4e5) |
+| Stays | Visiting a friend's My Place | shipped 11-05 (24f3516, 34f7b7f), not documented here |
 
 ## Apply
 

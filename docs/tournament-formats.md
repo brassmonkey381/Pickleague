@@ -1,3 +1,5 @@
+> HISTORICAL. Built/superseded: playoff_format and top-N-per-pool are built (migration_add_playoff_format.sql, migration_playoff_top_n_per_pool.sql). Rules: docs/standings-rulebook.md.
+
 # Tournament Format Permutations
 
 This document enumerates every meaningful permutation of tournament structure

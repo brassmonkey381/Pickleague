@@ -1,3 +1,5 @@
+> HISTORICAL. Built/superseded: P3-P6 shipped (1876148, ff21b61); the venues catalog is live and the code is in mobile/src/lib/venues.ts.
+
 # Location pipeline — getting off Google Places
 
 **Status:** schema + scraper built (P0–P2); migration not yet applied to the DB · **Related:** [basketball-vertical.md](./basketball-vertical.md)

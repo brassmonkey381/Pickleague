@@ -1,7 +1,7 @@
 # Pickleague Toolbox
 
 A localhost GUI for Pickleague's local-only dev/sim tools. The **engine lives in the
-foundation** (`shared/toolbox/`, generic + reusable — vendored from the same engine
+foundation** (`mobile/node_modules/@just-messin-around/expo-foundation/toolbox/`, generic + reusable — vendored from the same engine
 Doggle uses); this folder only holds Pickleague's **config** (keys + tools) and a launcher.
 
 ```bash
@@ -9,7 +9,7 @@ node tools/toolbox/run.mjs
 # open http://localhost:4317
 ```
 
-`run.mjs` finds the engine at `shared/toolbox/server.mjs` and starts it with
+`run.mjs` finds the engine at `mobile/node_modules/@just-messin-around/expo-foundation/toolbox/server.mjs` (loaded by run.mjs) and starts it with
 `toolbox.config.mjs`.
 
 ## Tabs
@@ -33,7 +33,7 @@ node tools/toolbox/run.mjs
     triggers; optional **calibrate** snaps live ratings exactly to target (snapshots keep
     their organic values). **delete** removes all sim players + their matches + `[SIM]`
     leagues/seasons (rating effects reversed by the delete trigger).
-  - **Simulate Flows** — pick N sim players and drive real flows by signing in as them:
+  - **Simulate Flows** (retired 2026-11-25, PKL-094: no bot runs against prod) — pick N sim players and drive real flows by signing in as them:
     `league` (create + joins / invite-code redemptions) or `tournament` (create → invites+
     accepts or requests+approvals → doubles pairing → generate round 1 → play to completion),
     across format / match-type / team-creation / registration-mode. `cleanup` tears down all
@@ -52,4 +52,4 @@ the scripts key on the sim namespace, not table totals.
 ## Add / change a tool
 
 Edit `toolbox.config.mjs` (the `keys` / `tools` arrays). `cwd` is relative to this folder.
-See the engine's config reference: `shared/toolbox/README.md`.
+See the engine's config reference: `mobile/node_modules/@just-messin-around/expo-foundation/toolbox/README.md`.

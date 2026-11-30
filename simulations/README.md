@@ -1,5 +1,8 @@
 # Pickleague simulations
 
+> Bot rehearsals against prod are retired (Brian 2026-11-25, PKL-094). New standings and tournament checks are
+> SQL scenarios run in `begin ... rollback`. The pure-function sweeps below still run locally.
+
 A growing collection of scripts that exercise app behavior end-to-end and assert
 on the results. Each script is a runnable Node program; failures exit with code 1.
 
@@ -18,19 +21,17 @@ npm run brackets        # exercise all bracket generators across player counts
 
 ## What's here
 
-| Script    | What it covers | Touches Supabase? |
-|-----------|----------------|-------------------|
-| brackets  | round-robin, single-elim, pool play, rotating partners, MLP, seeding, pool snake-draft | No — pure functions from `mobile/src/lib/tournament.ts` |
+| Script | npm script | What it covers | Touches Supabase? |
+|---|---|---|---|
+| `brackets.ts` | `brackets` | round-robin, single-elim, pool play, rotating partners, MLP, seeding, pool snake-draft | No |
+| `sweep-rotating-partners.ts` | `rotating-partners` | rotating-partner schedules across player counts | No |
+| `sweep-doubles.ts` | `sweep-doubles` | doubles schedules across team counts | No |
+| `sweep-mlp-schedule.ts` | `sweep-mlp-schedule` | MLP schedules | No |
+| `sweep-round-robin.ts`, `sweep-pool-play.ts`, `sweep-elim-gen.ts` | (run with `npx tsx`) | the other generators | No |
+| `simulate-flows.ts` | `flows` | end-to-end flows with SIM users | Yes (retired) |
+| `db-standings-check.ts`, `live-qa-pkl034.ts`, `replay-tournament.ts`, `qa/pools-oracle.ts` | (run with `npx tsx`) | live standings checks and replays | Yes (retired, PKL-094) |
 
-## Planned
-
-| Slice | Approach | Status |
-|-------|----------|--------|
-| Invites & notifications (MLP, tournament, gifts) | SIM-prefixed users + RPC scripts against prod | TODO |
-| Match simulation + PLUPR + bracket advancement | SIM users in a SIM tournament; enter matches; assert PLUPR & R2 fills | TODO |
-| Payouts (pickles, season bonuses) | SIM season; simulate to period end; call distribute; assert ledger | TODO |
-
-## Conventions for the upcoming SIM-against-prod slices
+## Conventions for SIM-against-prod scripts (historical; no new ones)
 
 - Every test user has email `sim_<scenario>_<n>@pickleague.test` and username `sim_*`.
 - Every league name starts with `[SIM]`.
