@@ -17,28 +17,22 @@
 const GOOGLE_MAPS_ANDROID_KEY = process.env.EXPO_PUBLIC_GOOGLE_MAPS_KEY;
 
 // ── Android push (FCM v1) ──────────────────────────────────────────────────
-// google-services.json is what lets FCM address this app. It is NOT committed:
-// this repo is public, and while the file holds no private key it does carry
-// the project/sender identifiers.
+// google-services.json is what lets FCM address this app. It is committed at
+// mobile/google-services.json (Brian 11-29, bug hunt Q1): it is Firebase client
+// config, not a secret. There is deliberately no EAS file variable any more:
+// @expo/fingerprint hashes the file's contents, so the builder and the machine
+// that publishes updates must read the same committed file, or Android updates
+// land on a runtime no phone has.
 //
-// Two supply routes, in priority order:
-//   1. GOOGLE_SERVICES_JSON — an EAS environment variable of type "file". EAS
-//      materialises it on the builder and sets this to its absolute path.
-//   2. mobile/google-services.json — a local copy for developer builds.
-//
-// Resolved to null when neither exists, and the key is then omitted entirely.
-// That matters: pointing googleServicesFile at a missing path fails the Android
-// build outright, so an absent file has to mean "no Android push" rather than
-// "no Android build". See docs/android-fcm-setup.md.
+// Resolved to null when the file is missing, and the key is then omitted
+// entirely: pointing googleServicesFile at a missing path fails the Android
+// build outright. See docs/android-fcm-setup.md.
 const fs = require('fs');
 const path = require('path');
 
 function resolveGoogleServices() {
-  const fromEnv = process.env.GOOGLE_SERVICES_JSON;
-  if (fromEnv && fs.existsSync(fromEnv)) return fromEnv;
   const local = path.resolve(__dirname, 'google-services.json');
-  if (fs.existsSync(local)) return './google-services.json';
-  return null;
+  return fs.existsSync(local) ? './google-services.json' : null;
 }
 
 module.exports = ({ config }) => {
@@ -52,7 +46,7 @@ module.exports = ({ config }) => {
   if (!googleServicesFile && process.env.EAS_BUILD_PLATFORM === 'android') {
     console.warn(
       '[app.config] google-services.json not found — this Android build CANNOT receive push ' +
-        'notifications. Supply it as the EAS file variable GOOGLE_SERVICES_JSON. ' +
+        'notifications. Commit mobile/google-services.json. ' +
         'See docs/android-fcm-setup.md.',
     );
   }

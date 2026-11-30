@@ -40,10 +40,9 @@ yarn-error.*
 /ios
 /android
 
-# Android push (FCM). Not committed: this repo is public, and the file carries
-# the Firebase project/sender identifiers. Supplied to builds as the EAS file
-# variable GOOGLE_SERVICES_JSON — see docs/android-fcm-setup.md.
-google-services.json
+# google-services.json IS committed (Brian 11-29, bug hunt Q1): it is Firebase
+# client config, not a secret, and the builder and the OTA publisher must hash
+# the same file for the Android fingerprint to match.
 
 # Google Play service account (EAS Submit). Secret: never commit.
 play-service-account.json

@@ -121,7 +121,7 @@
             {
               "scheme": "https",
               "host": "pickleague.club",
-              "pathPrefix": "/g"
+              "pathPrefix": "/g/"
             },
             {
               "scheme": "https",
@@ -281,7 +281,7 @@
             {
               "scheme": "https",
               "host": "www.pickleague.club",
-              "pathPrefix": "/g"
+              "pathPrefix": "/g/"
             },
             {
               "scheme": "https",
@@ -377,6 +377,46 @@
               "scheme": "https",
               "host": "www.pickleague.club",
               "pathPrefix": "/unlock-progress"
+            },
+            {
+              "scheme": "https",
+              "host": "pickleague.club",
+              "pathPrefix": "/friends"
+            },
+            {
+              "scheme": "https",
+              "host": "pickleague.club",
+              "pathPrefix": "/home"
+            },
+            {
+              "scheme": "https",
+              "host": "pickleague.club",
+              "pathPrefix": "/invite/"
+            },
+            {
+              "scheme": "https",
+              "host": "pickleague.club",
+              "pathPrefix": "/routines"
+            },
+            {
+              "scheme": "https",
+              "host": "www.pickleague.club",
+              "pathPrefix": "/friends"
+            },
+            {
+              "scheme": "https",
+              "host": "www.pickleague.club",
+              "pathPrefix": "/home"
+            },
+            {
+              "scheme": "https",
+              "host": "www.pickleague.club",
+              "pathPrefix": "/invite/"
+            },
+            {
+              "scheme": "https",
+              "host": "www.pickleague.club",
+              "pathPrefix": "/routines"
             }
           ]
         }

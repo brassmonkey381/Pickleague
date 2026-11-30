@@ -11,19 +11,19 @@ and Expo accounts, so it can't be run from here.
 
 ## What's already wired
 
-`mobile/app.config.js` resolves `google-services.json` from two places, in order:
+`mobile/app.config.js` reads `mobile/google-services.json`, which is
+**committed** (Brian 11-29, bug hunt Q1). It is Firebase client config, not a
+secret. There is no EAS file variable: `@expo/fingerprint` hashes the file's
+contents, so the EAS builder and the PC that publishes OTAs must read the same
+committed file. With an EAS variable on one side only, Android updates would
+target a runtime no phone has.
 
-1. `GOOGLE_SERVICES_JSON` — an EAS environment variable of type **file**. EAS
-   writes it onto the builder and sets this to its absolute path.
-2. `mobile/google-services.json` — a local copy, for developer builds.
+If the file is missing the key is **omitted entirely** and an Android build
+prints a warning. This is deliberate: `googleServicesFile` pointing at a missing
+path fails the build outright.
 
-If neither exists the key is **omitted entirely** and an Android build prints a
-warning. This is deliberate: `googleServicesFile` pointing at a missing path
-fails the build outright, so "no file" has to mean "no Android push", not "no
-Android build".
-
-The file is gitignored. This repo is public, and while it holds no private key
-it does carry the project and sender identifiers.
+Changing the file's contents changes the Android fingerprint, so it needs a new
+Android build. Download it once, before the first Android build, and leave it.
 
 ---
 
@@ -37,16 +37,10 @@ it does carry the project and sender identifiers.
 The SHA-1 signing certificate is only needed for Google Sign-In, which this app
 does not use. Skip it.
 
-## 2. Give the file to EAS
+## 2. Commit the file
 
-```bash
-cd mobile
-npx eas env:create --scope project --name GOOGLE_SERVICES_JSON --type file --value ./google-services.json --environment production
-```
-
-Add `--environment preview` (and `development`) too if you want push in those
-profiles. Keep the local copy at `mobile/google-services.json` for dev builds —
-it is ignored by git.
+Save it as `mobile/google-services.json` and commit it on the branch you build
+from. Do not create a `GOOGLE_SERVICES_JSON` EAS variable.
 
 ## 3. Upload the FCM v1 service account to EAS
 
