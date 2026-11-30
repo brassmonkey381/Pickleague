@@ -43,7 +43,7 @@ import WagerProposeModal from '../components/WagerProposeModal';
 import { WAGERS_ENABLED } from '../lib/features';
 import type { WagerSubject } from '../lib/wager';
 import type { Profile } from '../types';
-import { noteGoodMoment } from '../lib/ratingPrompt';
+import { noteRatingMoment } from '../lib/rating';
 import { explainRefusal } from '../lib/refusalNotices';
 import { confirmResultMessage } from '../lib/refusals';
 import { entityIcon, joinFacts } from '../lib/entityGlyph';
@@ -354,7 +354,7 @@ export default function MatchHistoryScreen({ navigation, route }: Props) {
       // What the confirm did: settled it, or the other team still has to
       // (and by when), or my team had already (rule 11: say which).
       status.success(confirmResultMessage(typeof res === 'string' ? res : 'completed', deadline));
-      if (res !== 'already_your_team') noteGoodMoment(); // a settled result is a good moment (rating prompt)
+      if (res !== 'already_your_team') noteRatingMoment(); // a settled result is a good moment (rating prompt)
       loadMatches();
     } catch (e) {
       // Why, then what to do: it expired and was removed, it was already

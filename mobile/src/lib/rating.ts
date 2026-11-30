@@ -1,4 +1,5 @@
-// In-app rating prompt (the foundation's noteGoodMoment). A recorded match is a good moment; the third one asks, then
+// In-app rating prompt (the foundation's noteGoodMoment), the app's only policy. Good moments: a saved match score, a
+// confirmed result, a court check-in that went through. The third one asks (Brian 11-29), then
 // not again for 120 days. iOS decides whether the sheet really shows (at most 3 a year) and never says if it did, so
 // Settings keeps a "Rate Pickleague" row that always opens the listing. Asked after the score screen has closed, so
 // the sheet never lands on a moving screen or mid-form.

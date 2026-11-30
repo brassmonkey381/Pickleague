@@ -36,7 +36,7 @@ import {
 import { explainRefusal } from './refusalNotices';
 import { QUEUED_CHECKIN_NOTE, refusalCode, refusalCopy, type RefusalContext } from './refusals';
 import { FIX_REUSE_MS, isFixFresh, offersUntrackedSession, type DeviceFix } from './courtCheckinRules';
-import { noteGoodMoment } from './ratingPrompt';
+import { noteRatingMoment } from './rating';
 import { ensurePresenceConsent } from './presenceConsent';
 import { COURT_STARS_ENABLED } from './features';
 import { arrivalSyncMessage, askForArrivalLocation, courtStarsChanged } from './courtArrivalAsk';
@@ -184,7 +184,7 @@ export function useCourtCheckIn(options: CourtCheckInOptions = {}): CourtCheckIn
           opts.current.onCheckedIn?.(next);
           if (next.queued) setMessage(QUEUED_CHECKIN_NOTE);
           else {
-            noteGoodMoment(); // a check-in that went through (rating prompt)
+            noteRatingMoment(); // a check-in that went through (rating prompt)
             void claimStarOffer(next.venueId).then(
               (show) => show && setStarOffer({ venueId: next.venueId, venueName: next.venueName, busy: false }),
             );
