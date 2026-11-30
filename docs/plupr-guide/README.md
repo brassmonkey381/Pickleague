@@ -51,3 +51,4 @@ What it does:
 - Each `<section class="sheet">` is one printed page with a fixed height and `overflow: hidden`. If you add text and the page footer (`n / 8`) disappears from the PDF, the page overflowed: trim the text or move a block to another page.
 - Page numbers in the cover's contents list and in each footer are typed by hand. Update them if you add or remove a page.
 - SVG text does not wrap. Keep new SVG labels short, and check them in both the PDF and the PNGs after re-rendering.
+- `mobile/public/guides/plupr/index.html` is the web copy at /guides/plupr. After any edit, republish it with `node mobile/scripts/publish-plupr-guide.mjs`.
