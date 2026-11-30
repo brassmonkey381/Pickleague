@@ -69,7 +69,8 @@ const result = await runOutsideEventsImport({
   buildSaveSql,
   extraRowCheck,
   describe: ({ point, match }) =>
-    `${point.address ?? '?'}; ${match ? `court "${match.name}" (${match.m} m)` : 'no Pickleague court within 150 m'}`,
+    // " @lat,lng" at the end: the PKL-097 events agent reads it to draw the map pin on its review page
+    `${point.address ?? '?'}; ${match ? `court "${match.name}" (${match.m} m)` : 'no Pickleague court within 150 m'} @${point.lat},${point.lng}`,
   sqlFileName: 'pickleague_outside_events_import.sql',
   supabasePath: 'C:/Users/Brian/tools/supabase/supabase.exe',
   cwd: ROOT,

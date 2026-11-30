@@ -7,6 +7,7 @@ mobile/.env
 
 # Scripts
 scripts/node_modules/
+scripts/agents/node_modules/
 
 # Supabase secrets
 supabase/supabase_service_role_key.txt

@@ -1,0 +1,9 @@
+{
+  "name": "pickleague-agents",
+  "private": true,
+  "description": "PKL-097 daily agents runner (Claude API). Not part of the app: mobile/package.json is untouched.",
+  "type": "module",
+  "dependencies": {
+    "@anthropic-ai/sdk": "^1.14.0"
+  }
+}

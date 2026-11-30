@@ -1,0 +1,18 @@
+{
+  "_note": "PKL-097 P1 event sources. Only pages and feeds a club, city or organizer publishes itself (scope section 3), taken from marketing-studio research/pickleague-events/watch-sources.csv rows with method fetch and terms_checked yes. Never Pickleheads, pickleball.com, PickleballBrackets, USA Pickleball, Eventbrite discovery, Meetup, Facebook, Bounce, Reclub or Swish. A source whose URL is also a court_schedule_sources fetch row is skipped at run time (pickleague-schedule-check hashes it on Mondays; P1 reads that job's pending review rows instead). A 401/403/429 drops the source for the run. Add a source only after reading its site terms; record when in checked.",
+  "window_days": 14,
+  "region": {
+    "name": "Bay Area (East Bay and San Francisco)",
+    "cities": ["Alameda", "Oakland", "Berkeley", "Albany", "Emeryville", "Piedmont", "Richmond", "El Cerrito", "San Leandro", "Hayward", "Castro Valley", "Fremont", "Livermore", "Pleasanton", "Dublin", "San Ramon", "Danville", "Walnut Creek", "Lafayette", "Concord", "San Francisco"]
+  },
+  "sources": [
+    { "id": "borp", "name": "BORP Pickleball for All", "organizer": "BORP", "kind": "html", "url": "https://www.borp.org/pickleball-for-all/", "checked": "2026-11-06 watch-sources.csv: robots.txt has no * rule; no terms page found" },
+    { "id": "larpd", "name": "LARPD adult pickleball", "organizer": "Livermore Area Recreation and Park District", "kind": "html", "url": "https://www.larpd.org/adult-pickleball-fall-2026", "checked": "2026-11-06 watch-sources.csv: robots.txt allows /; terms have no automated-access clause. Seasonal URL: swap for the winter 2027 page" },
+    { "id": "sanramon", "name": "City of San Ramon pickleball", "organizer": "City of San Ramon", "kind": "html", "url": "https://www.sanramon.ca.gov/our_city/departments_and_divisions/parks_community_services/sports_fitness/pickleball", "checked": "2026-11-06 watch-sources.csv: robots.txt blocks only /Search/, /WebApi/; no terms page" },
+    { "id": "dinksf", "name": "DinkSF", "organizer": "DinkSF", "kind": "html", "url": "https://dinksf.com", "checked": "2026-11-07 watch-sources.csv: robots.txt allows / (only ?lightbox= blocked); no terms page found" },
+    { "id": "lifetimesf", "name": "Lifetime Activities SF", "organizer": "Lifetime Activities", "kind": "html", "url": "https://www.lifetimeactivities.com/san-francisco/upcoming-events/", "checked": "2026-11-07 watch-sources.csv: robots.txt blocks /? and /wp- only; terms have no automated-access clause" },
+    { "id": "eastcut", "name": "The Crossing at East Cut", "organizer": "East Cut Community Benefit District", "kind": "html", "url": "https://theeastcut.org/the-crossing", "checked": "2026-11-07 watch-sources.csv: robots.txt Crawl-delay 3 (the fetcher honours it); no terms page found" },
+    { "id": "pickleballsf", "name": "San Francisco Pickleball Community", "organizer": "San Francisco Pickleball Community", "kind": "html", "url": "https://pickleballsf.com", "checked": "2026-11-07 watch-sources.csv: robots.txt Crawl-delay 30 only (honoured); no terms page found" },
+    { "id": "starsea", "name": "Star of the Sea Parish", "organizer": "Star of the Sea Parish", "kind": "ics", "repeats": true, "url": "https://starparish.com/venue/star-of-the-sea-gym/?ical=1", "checked": "2026-11-07 sources.md: venue iCal feed linked from its event pages; no reuse terms seen. A weekly pattern, so its rows go to the repeating-sessions section" }
+  ]
+}

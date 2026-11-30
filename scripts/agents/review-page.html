@@ -1,0 +1,133 @@
+<title>__TITLE__</title>
+<style>
+:root{--bg:#F8FAFC;--card:#fff;--fg:#0F172A;--muted:#475569;--line:#CBD5E1;--soft:#EEF2F7;--accent:#1D4ED8;--ok:#15803D;--chk:#B45309;--warn:#B91C1C;--needs:#9F1239;--skip:#64748B;--map:#E8EEF5;--dot:#94A3B8;--park:#15803D;--pin:#DC2626}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#0B1220;--card:#162033;--fg:#E2E8F0;--muted:#94A3B8;--line:#2B3A52;--soft:#1C2A40;--accent:#93C5FD;--warn:#FCA5A5;--map:#1C2A40;--dot:#64748B;--park:#4ADE80;--pin:#F87171}}
+:root[data-theme="dark"]{--bg:#0B1220;--card:#162033;--fg:#E2E8F0;--muted:#94A3B8;--line:#2B3A52;--soft:#1C2A40;--accent:#93C5FD;--warn:#FCA5A5;--map:#1C2A40;--dot:#64748B;--park:#4ADE80;--pin:#F87171}
+*{box-sizing:border-box}html,body{background:var(--bg);color:var(--fg);margin:0;font:14px/1.45 system-ui,-apple-system,Segoe UI,sans-serif}
+header{border-bottom:1px solid var(--line);padding:10px 16px;background:var(--bg)}h1{font-size:18px;margin:0 0 4px}
+.note,.msg{color:var(--muted);font-size:13px}.msg{min-height:1em}
+.bar{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin-top:8px}
+.seg{display:inline-flex;border:1px solid var(--line);border-radius:999px;overflow:hidden}.seg button{border:0;background:var(--card);color:var(--fg);padding:5px 14px;font:inherit;font-weight:600;cursor:pointer}
+.seg button[aria-pressed="true"]{background:var(--accent);color:#fff}
+.legend{display:flex;flex-wrap:wrap;gap:6px;align-items:center;font-size:12px;color:var(--muted)}
+.tag{display:inline-block;font-weight:700;font-size:10px;line-height:1;padding:3px 6px;border-radius:999px;color:#fff;background:var(--chk);white-space:nowrap}
+.tag.APPROVED{background:var(--ok)}.tag.needs{background:var(--needs)}.tag.SKIP{background:var(--skip)}.tag.passed{background:transparent;color:var(--ok);border:1px solid var(--ok)}.tag.flagged{background:transparent;color:var(--warn);border:1px solid var(--warn)}
+.banner{margin:8px 0 0;padding:8px 12px;border-left:4px solid var(--chk);background:var(--soft);border-radius:6px;font-size:13px}.banner[hidden]{display:none}
+main{padding:12px 16px 48px;max-width:1280px;margin:0 auto}
+section.sec{margin:18px 0}section.sec>h2{font-size:17px;margin:0 0 4px;display:flex;gap:10px;align-items:center;flex-wrap:wrap}
+.counts{font-size:12px;color:var(--muted);font-weight:400}
+.cards{display:grid;grid-template-columns:repeat(auto-fill,minmax(300px,1fr));gap:12px;margin-top:8px}
+.card{background:var(--card);border:1px solid var(--line);border-left:5px solid var(--chk);border-radius:10px;padding:10px;display:flex;flex-direction:column;gap:6px;min-width:0}
+.card.APPROVED{border-left-color:var(--ok)}.card.needs{border-left-color:var(--needs)}.card.SKIP{border-left-color:var(--skip);opacity:.75}
+.card h3{font-size:15px;margin:0;line-height:1.3;overflow-wrap:anywhere}.when{font-weight:600}.where{color:var(--muted);font-size:13px;overflow-wrap:anywhere}
+.sum{background:var(--soft);border-radius:6px;padding:6px 8px;font-size:13px}.probs{margin:0;padding-left:18px;color:var(--warn);font-size:12px}.probs li.info{color:var(--muted)}
+.minimap{width:100%;height:auto;border-radius:8px;border:1px solid var(--line);display:block}.mp-bg{fill:var(--map)}.mp-dot{fill:var(--dot)}.mp-park{fill:none;stroke:var(--park);stroke-width:3}.mp-pin{fill:var(--pin)}.mp-hole{fill:var(--card)}.mp-bar{stroke:var(--muted);stroke-width:2}.mp-txt{fill:var(--muted);font-size:10px}
+a{color:var(--accent);overflow-wrap:anywhere}
+.btn{border:1px solid var(--line);background:var(--soft);color:var(--fg);border-radius:8px;padding:5px 11px;cursor:pointer;font:inherit;font-size:13px}
+.btn.pri{background:var(--ok);border-color:var(--ok);color:#fff}.btn.alt{background:var(--needs);border-color:var(--needs);color:#fff}.btn:disabled{opacity:.5;cursor:not-allowed}
+.row{display:flex;flex-wrap:wrap;gap:6px;align-items:center}
+textarea{width:100%;min-height:60px;font:inherit;background:var(--bg);color:var(--fg);border:1px solid var(--line);border-radius:8px;padding:6px}
+.ncbox[hidden]{display:none}.changes{color:var(--needs);font-size:13px}
+.tablewrap{overflow-x:auto;margin-top:8px;border:1px solid var(--line);border-radius:10px;background:var(--card)}
+table{border-collapse:collapse;width:100%;font-size:13px}th,td{text-align:left;padding:6px 8px;border-bottom:1px solid var(--line);vertical-align:top}
+th{background:var(--soft);position:sticky;top:0;white-space:nowrap}td.st{white-space:nowrap}td .row{flex-wrap:nowrap}td input{font:inherit;width:100%;min-width:140px;background:var(--bg);color:var(--fg);border:1px solid var(--line);border-radius:6px;padding:3px 6px}
+tr.APPROVED td:first-child{box-shadow:inset 4px 0 var(--ok)}tr.needs td:first-child{box-shadow:inset 4px 0 var(--needs)}tr.SKIP{opacity:.7}tr.CHECK td:first-child{box-shadow:inset 4px 0 var(--chk)}
+details.run{margin-top:6px;font-size:13px}details.run ul{margin:4px 0;padding-left:18px}
+.empty{color:var(--muted);padding:8px 0}
+</style>
+<header>
+<h1 id="ttl"></h1>
+<p class="note" id="intro"></p>
+<details class="run"><summary>Run details</summary><ul id="hdr"></ul></details>
+<div class="bar">
+ <div class="seg" role="group" aria-label="View"><button type="button" id="vCards">Cards</button><button type="button" id="vTable">Table</button></div>
+ <button type="button" class="btn pri" id="apOk">Approve all checked-OK</button><span class="msg" id="bulkMsg"></span>
+</div>
+<div class="legend" style="margin-top:8px"><span>Status:</span><span class="tag">CHECK</span><span>→</span><span class="tag APPROVED">APPROVED</span><span class="tag needs">needs changes</span><span class="tag SKIP">SKIP</span><span>· Agent checks:</span><span class="tag passed">checks passed</span><span class="tag flagged">flagged</span><span>Approving only marks it ready; nothing is imported until Triage queues the apply step.</span></div>
+<p class="banner" id="banner" hidden></p>
+</header>
+<main id="main"></main>
+<script id="data" type="application/json">__DATA__</script>
+<script>
+const D=JSON.parse(document.getElementById('data').textContent);
+const esc=(s)=>String(s??'').replace(/[&<>"']/g,(c)=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const store=(k,v)=>{try{if(v===undefined)return JSON.parse(localStorage.getItem(k)||'null');localStorage.setItem(k,JSON.stringify(v));}catch(e){return null;}};
+const COLL='reviews/'+D.runId+'/items';
+let db=null,uid=null,readOnly=false,docs={},view=store('pkl-review-view')||'cards';const flash={},open=new Set();
+const banner=(t)=>{const b=document.getElementById('banner');b.hidden=!t;b.textContent=t||'';};
+const ITEMS={};for(const s of D.sections)for(const it of s.items)ITEMS[it.id]={...it,section:s.key};
+const st=(id)=>{const d=docs[id];return d&&d.status&&d.status!=='CHECK'?d.status:'CHECK';};
+const cls=(s)=>s==='needs changes'?'needs':s;
+const tag=(s)=>'<span class="tag '+cls(s)+'">'+esc(s)+'</span>';
+const chk=(it)=>it.ok?'<span class="tag passed">checks passed</span>':'<span class="tag flagged">flagged</span>';
+function editing(){const f=document.activeElement;return !!(f&&(f.tagName==='TEXTAREA'||(f.tagName==='INPUT'&&f.dataset.note)));}
+// one write: set() then get() and compare the keys we wrote; same path for single and bulk presses
+async function save(id,patch){if(!db||readOnly){banner('Read-only: approvals cannot be saved here.');return false;}
+  const cur=docs[id]||{};const body={...cur,...patch};
+  try{const ref=db.collection(COLL).doc(id);await ref.set(body);const back=await ref.get();
+    const ok=back.exists&&Object.keys(patch).every((k)=>JSON.stringify(back.data()[k])===JSON.stringify(patch[k]));
+    docs={...docs,[id]:body};if(!ok)banner('Check: '+(ITEMS[id]?.title||id)+' saved but did not read back cleanly.');return ok;}
+  catch(e){if(e&&(e.code==='invalid_argument'||e.code==='permission_denied'||e.code==='not_granted')){readOnly=true;banner('This view cannot save approvals (read-only).');}else banner('Not saved: '+(ITEMS[id]?.title||id)+' ('+(e&&e.code||'error')+'). Try again.');return false;}}
+const prevOf=(id)=>{const d=docs[id];return d&&d.status&&d.status!=='CHECK'?{status:d.status,changesNote:d.changesNote||'',by:d.by||null,at:d.at||null}:null;};
+const mark=(id,status,note)=>save(id,{status,changesNote:note||'',by:uid,at:new Date().toISOString(),prev:prevOf(id)});
+async function undo(id){const p=(docs[id]||{}).prev;return save(id,p?{status:p.status,changesNote:p.changesNote||'',by:p.by,at:p.at,prev:null}:{status:'CHECK',changesNote:'',by:null,at:null,prev:null});}
+async function act(id,what,note){const msg={APPROVED:'Approved',SKIP:'Skipped','needs changes':'Marked "needs changes"',undo:'Undone'}[what];flash[id]='Saving...';draw();
+  const ok=what==='undo'?await undo(id):await mark(id,what,note);flash[id]=ok?msg+' (saved)':'Not saved. Nothing changed; try again.';if(ok&&what!=='needs changes')open.delete(id);draw();}
+async function bulk(ids,label){const el=document.getElementById('bulkMsg');if(!ids.length){el.textContent='Nothing to approve: '+label+'.';return;}
+  let ok=0;for(let i=0;i<ids.length;i++){el.textContent='Approving '+(i+1)+' of '+ids.length+'...';if(await mark(ids[i],'APPROVED'))ok++;}
+  el.textContent='Approved '+ok+' of '+ids.length+' ('+label+')'+(ok===ids.length?', all read back.':'. Some did not save; see the banner.');draw();}
+const undecided=(s)=>s.items.filter((it)=>st(it.id)==='CHECK').map((it)=>it.id);
+function actions(it,compact){const s=st(it.id);if(readOnly)return '';
+  return '<div class="row">'+(s!=='APPROVED'?'<button type="button" class="btn pri" data-act="APPROVED" data-id="'+esc(it.id)+'">Approve</button>':'')
+   +'<button type="button" class="btn alt" data-act="nc" data-id="'+esc(it.id)+'">'+(compact?'Fix':'Needs changes')+'</button>'
+   +(s!=='SKIP'?'<button type="button" class="btn" data-act="SKIP" data-id="'+esc(it.id)+'">Skip</button>':'')
+   +(s!=='CHECK'?'<button type="button" class="btn" data-act="undo" data-id="'+esc(it.id)+'" title="Back to the status before the last press">Undo</button>':'')
+   +'</div>';}
+function ncBox(it){const d=docs[it.id]||{};return '<div class="ncbox" '+(open.has(it.id)?'':'hidden')+'><textarea data-note="'+esc(it.id)+'" placeholder="What should change?">'+esc(d.changesNote||'')+'</textarea><div class="row"><button type="button" class="btn alt" data-act="ncSave" data-id="'+esc(it.id)+'">Send "needs changes"</button></div></div>';}
+function card(it){const s=st(it.id),d=docs[it.id]||{};
+  return '<article class="card '+cls(s)+'"><div class="row">'+tag(s)+chk(it)+'</div><h3>'+esc(it.title)+'</h3>'
+   +(it.when?'<div class="when">'+esc(it.when)+'</div>':'')+(it.where?'<div class="where">'+esc(it.where)+'</div>':'')
+   +(it.mapSvg||'')+(it.summary?'<div class="sum">'+esc(it.summary)+'</div>':'')
+   +((it.problems||[]).length?'<ul class="probs">'+it.problems.map((p)=>'<li'+(/^info:/.test(p)?' class="info"':'')+'>'+esc(p.replace(/^info:\s*/,''))+'</li>').join('')+'</ul>':'')
+   +(it.extra||[]).map((x)=>'<div class="note">'+esc(x)+'</div>').join('')
+   +(it.link?'<div><a href="'+esc(it.link.href)+'" target="_blank" rel="noopener noreferrer">'+esc(it.link.text||it.link.href)+'</a></div>':'')
+   +(d.changesNote&&s==='needs changes'?'<div class="changes">Needs changes: '+esc(d.changesNote)+'</div>':'')
+   +actions(it)+ncBox(it)+'<div class="msg">'+esc(flash[it.id]||'')+'</div></article>';}
+function table(sec){const cols=sec.columns||[];
+  return '<div class="tablewrap"><table><thead><tr><th>Status</th><th>Checks</th>'+cols.map((c)=>'<th>'+esc(c.label)+'</th>').join('')+'<th>Action</th><th>Note</th></tr></thead><tbody>'
+   +sec.items.map((it)=>{const s=st(it.id),d=docs[it.id]||{};return '<tr class="'+cls(s)+'"><td class="st">'+tag(s)+'</td><td>'+chk(it)+((it.problems||[]).filter((p)=>!/^info:/.test(p)).length?'<div class="note">'+esc(it.problems.filter((p)=>!/^info:/.test(p)).join('; '))+'</div>':'')+'</td>'
+     +cols.map((c)=>{const v=(it.row||{})[c.k];return '<td>'+(c.k==='source'&&it.link?'<a href="'+esc(it.link.href)+'" target="_blank" rel="noopener noreferrer">'+esc(v||'open')+'</a>':esc(v))+'</td>';}).join('')
+     +'<td>'+actions(it,true)+'<div class="msg">'+esc(flash[it.id]||'')+'</div></td><td><input data-note="'+esc(it.id)+'" value="'+esc(d.changesNote||'')+'" placeholder="note, then Fix"'+(readOnly?' disabled':'')+'></td></tr>';}).join('')+'</tbody></table></div>';}
+function counts(sec){const c={CHECK:0,APPROVED:0,'needs changes':0,SKIP:0};for(const it of sec.items)c[st(it.id)]++;return c.APPROVED+' approved · '+c.CHECK+' to check · '+c['needs changes']+' needs changes · '+c.SKIP+' skipped';}
+function draw(){if(editing()){draw.pending=true;return;}draw.pending=false;
+  document.getElementById('vCards').setAttribute('aria-pressed',view==='cards');document.getElementById('vTable').setAttribute('aria-pressed',view==='table');
+  const okIds=D.sections.flatMap((s)=>s.items.filter((it)=>it.ok&&st(it.id)==='CHECK').map((it)=>it.id));
+  const apOk=document.getElementById('apOk');apOk.textContent='Approve all checked-OK ('+okIds.length+')';apOk.disabled=readOnly||!okIds.length;apOk.hidden=readOnly;
+  document.getElementById('main').innerHTML=D.sections.map((s)=>{const u=undecided(s);
+    return '<section class="sec"><h2>'+esc(s.title)+' <span class="counts">'+counts(s)+'</span>'+(readOnly||!s.items.length?'':'<button type="button" class="btn pri" data-bulk="'+esc(s.key)+'"'+(u.length?'':' disabled')+'>Approve all undecided ('+u.length+')</button>')+'</h2>'
+      +(s.note?'<p class="note">'+esc(s.note)+'</p>':'')
+      +(s.items.length?(view==='table'?table(s):'<div class="cards">'+s.items.map(card).join('')+'</div>'):'<p class="empty">Nothing in this section this run.</p>')+'</section>';}).join('');}
+document.addEventListener('click',(e)=>{const b=e.target.closest('button');if(!b)return;
+  if(b.dataset.bulk){const s=D.sections.find((x)=>x.key===b.dataset.bulk);bulk(undecided(s),'all undecided in '+s.title);return;}
+  const id=b.dataset.id,a=b.dataset.act;if(!a)return;
+  if(a==='nc'){if(view==='table'){const inp=document.querySelector('input[data-note="'+CSS.escape(id)+'"]');const v=inp?inp.value.trim():'';if(!v){flash[id]='Type what should change in the note, then press Fix.';if(inp)inp.focus();draw();return;}act(id,'needs changes',v);return;}
+    open.add(id);draw();const ta=document.querySelector('textarea[data-note="'+CSS.escape(id)+'"]');if(ta)ta.focus();return;}
+  if(a==='ncSave'){const ta=document.querySelector('textarea[data-note="'+CSS.escape(id)+'"]');act(id,'needs changes',ta?ta.value.trim():'');if(document.activeElement)document.activeElement.blur();return;}
+  act(id,a);});
+document.addEventListener('focusout',()=>setTimeout(()=>{if(draw.pending&&!editing())draw();},0));
+document.getElementById('apOk').onclick=()=>bulk(D.sections.flatMap((s)=>s.items.filter((it)=>it.ok&&st(it.id)==='CHECK').map((it)=>it.id)),'every card whose checks passed');
+document.getElementById('vCards').onclick=()=>{view='cards';store('pkl-review-view',view);draw();};
+document.getElementById('vTable').onclick=()=>{view='table';store('pkl-review-view',view);draw();};
+document.getElementById('ttl').textContent=D.title;document.getElementById('intro').textContent=D.intro||'';
+document.getElementById('hdr').innerHTML=(D.headerLines||[]).map((l)=>'<li>'+esc(l)+'</li>').join('');
+draw();
+let timer=setTimeout(()=>banner('Still connecting: showing the run as built; approvals may be out of date.'),10000);
+(async()=>{const C=window.claude;try{db=C&&C.use?await C.use('db'):null;}catch(e){db=null;}
+  let user=null;try{user=C&&C.use?await C.use('user'):null;}catch(e){}
+  if(user){try{uid=await user.id();}catch(e){}try{if(await user.can('data.write')===false)readOnly=true;}catch(e){}}
+  if(!db){readOnly=true;clearTimeout(timer);banner('Read-only: this view has no database, so approvals cannot be saved. Showing the run as built.');draw();return;}
+  if(readOnly)banner('Read-only: you can view this run but not approve it.');
+  db.collection(COLL).onSnapshot((snap)=>{const next={};for(const d of snap.docs)next[d.id]=d.data();docs=next;if(!snap.metadata||!snap.metadata.fromCache){clearTimeout(timer);if(!readOnly)banner('');}draw();},
+    (e)=>{clearTimeout(timer);banner('Approvals cannot be loaded right now ('+(e&&e.code||'error')+'); showing the run as built.');});
+  draw();})();
+</script>
