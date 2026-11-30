@@ -89,3 +89,18 @@ newest-first. Expect `{"sent":N,"pruned":0}`.
 The same service-account JSON unblocks Play Store submits — add
 `serviceAccountKeyPath` to `submit.production.android` in `eas.json`. Not needed
 until you actually have a Play listing.
+
+## 6. The rest of the Android build config (AND-011, build-15)
+
+- **Builds:** `eas.json` preview builds an APK on channel `preview`; production builds an AAB on channel
+  `production`. Submit goes to the Play internal track as a draft (`play-service-account.json`, gitignored).
+  The first AAB is uploaded by hand in Play Console; EAS Submit works only after that.
+- **App Links:** `app.json` `android.intentFilters` (autoVerify) list the app's path prefixes on
+  `pickleague.club` and `www.pickleague.club`. Prefixes only, so `/g/` (not `/g`, which would also catch
+  `/guides`). `/invite/`, `/home`, `/friends` and `/routines` are included. Verification needs
+  `mobile/public/.well-known/assetlinks.json` with the Play App Signing SHA-256 (after the first upload).
+- **Permissions:** the foreground-service permissions are removed and `FOREGROUND_SERVICE_LOCATION` is blocked.
+  Background location stays (check-in automation).
+- **Fingerprint:** `mobile/fingerprint.config.js` drops the Maps key and the googleServicesFile path from the
+  hashed config, so iOS and Android keep their runtimes. google-services.json's contents are hashed, which is why
+  the file is committed. Check with `state/fp-parity-test.sh`.

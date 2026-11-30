@@ -23,7 +23,7 @@ A catch-up counts every earn since Nov 1. The decisions below are the current on
 | Cycles seeded | `2026-11` "November Court Pass" (Thanksgiving harvest items and a premium preview), `2026-12` (December, the winter items and a premium preview, unchanged) and `2027-01` (January, pickles only and no premium lane). |
 | Tiers | 30 tiers, the same curve as Doggle. Tier 30 needs 1,360 XP. |
 | Free lane | Every tier pays. Plain tiers pay pickles, as a gold bonus row that earns no XP. November and December each have cosmetics at tiers 5, 10, 15 (rare), 20, 25 and 30 (the finale). |
-| Premium lane | November and December each show 6 display-only items: rare at tiers 5, 10, 15, 20 and 25, legendary at 30. It is one collapsed row, "Premium track coming soon". It is never granted or sold. It never shows a price, a buy, upgrade or notify button, a date, a web mention, "unlocks when you upgrade" or "you would have earned". |
+| Premium lane | November and December each show 6 display-only items: rare at tiers 5, 10, 15, 20 and 25, legendary at 30. It is one collapsed row, "Premium track coming soon" (hidden on build 15: `COURT_PASS_PREMIUM_ROW_ENABLED = false` in features.ts; still shown on master). It is never granted or sold. It never shows a price, a buy, upgrade or notify button, a date, a web mention, "unlocks when you upgrade" or "you would have earned". |
 | XP | Only real, repeatable play earns XP (Brian, 2026-11-03). Each earn gives `floor(pickles paid x 0.5)`, using the amount actually paid after the 500/day play cap. Logging in gives +5 once per Pacific day. |
 | Daily XP cap | **None** (Brian, 2026-11-03, as Doggle 0501). `reward_track_cycles.daily_xp_cap` is nullable, null for every cycle, and null means uncapped. `get_reward_track` sends `daily_cap: null`; the app shows "Today: N pickleballs." with no limit and no reset time. `today_xp` counts the Pacific day (`xp_day`), so a viewer whose clock is not on Pacific time sees "This Court Pass: N pickleballs." (`me.xp`) instead (`courtPassEarnedLine`, `viewerOnPacificTime`). The pickles behind play earns keep their own 500/day play cap. A number in `daily_xp_cap` (SQL only) would still cap that cycle per Pacific day. |
 | Who earns 0 | Guests (`profiles.is_guest`, so expired guests too) and test accounts (`profiles.is_test_account`). The screen tells them why. |
@@ -44,6 +44,7 @@ non-gold (`not is_bonus`) row from one of these sources earns `floor(delta * xp_
 | `_grant_match_game_bonus` | 0.5 | 40, 40, 40, 35, 30, 25, 20, 15, 10, 5, then 0 (a player's nth paid match of their day; each exact group of players pays at most 3 matches in 12 h). `migration_fair_rewards.sql` §2 | 20, 20, 20, 17, 15, 12, 10, 7, 5, 2 |
 | `_grant_new_opponent_bonus` | 0.5 | 50 for each new opponent, at most 3 in 7 days. `migration_fair_rewards.sql` §3 | 25 |
 | `_grant_checkin_match_bonus` | 0.5 | 25 once a day, for a match within 4 h of a court check-in. `migration_fair_rewards.sql` §3 | 12 |
+| tournament match pay (PKL-047) | 0.5 | tournament matches earn XP at 0.5; placement pay is excluded | |
 | `_grant_tournament_participation_bonus` | 0.5 | 50 per completed tournament with real play (4+ who played). `migration_pickle_economy_guards.sql` §5 | 25 |
 | login (code, not a table row): any positive row with `source = 'claim_daily_login_streak'` | n/a | daily login reward | +5 once per Pacific date of `created_at` |
 | place stay (code, not a table row): `_pl_settle_place_stay` calls `_pl_track_add_xp(..., 'place_stay', <stay id>, 5)` | n/a | a full 4-hour stay at a friend's My Place (`migration_place_stays.sql`) | +5 per stay; 0 when ended early |
@@ -106,7 +107,7 @@ reward_track_rewards  (cycle_id, tier, lane 'free'|'premium', kind, amount int, 
                                    or ('shop_item' and shop_item_slug not null and home_item_id null)
                                    or ('home_item' and home_item_id not null and shop_item_slug null)
 reward_track_xp       (profile_id fk profiles cascade, cycle_id fk cascade, xp int >= 0, tier int >= 0, updated_at, pk (profile_id, cycle_id))
-reward_track_xp_events(id identity pk, profile_id, cycle_id, source text check in ('ledger','login') (PL: no 'checkin'),
+reward_track_xp_events(id identity pk, profile_id, cycle_id, source text check in ('ledger','login','place_stay') (PL: no 'checkin'),
                        source_ref text, xp_day date (Pacific), pickles int (PL name; Doggle 'points'), xp int >= 0, created_at,
                        unique (profile_id, cycle_id, source, source_ref)); index (profile_id, cycle_id, xp_day)
 reward_track_grants   (profile_id, cycle_id, tier, lane default 'free', granted_at default now(), paid_at, seen_at,

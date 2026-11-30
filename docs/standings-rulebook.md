@@ -1,8 +1,10 @@
-# Standings rulebook (DRAFT, waiting on Brian's sign-off)
+# Standings rulebook (APPROVED 2026-11-25, PKL-090)
+
+This file and `mobile/src/lib/__dev__/goldens.approved.json` define correct standings. Approved by Brian on 2026-11-25 ("approve all for standings").
 
 PKL-090. This page says how every standings table in PickLeague must read. Brian approves or corrects each rule
 and example. Once he signs off, tests check the app against these examples and the golden screens, and only he
-changes them. Each rule below is what the app does **today**. Questions for Brian are marked **Q**.
+changes them. Each rule below is what the app does **today**. Former questions are marked **Decided**.
 
 ## 0. Two stages, never mixed (Brian, 2026-11-25)
 
@@ -62,7 +64,7 @@ Ben is above Ana although Ana beat Ben, because head-to-head never counts (rule 
 6. **During pool play there is one standings table.** The Playoff section shows only once the playoff is drawn,
    with its matchups and results, never a copy of the standings (Brian, 2026-11-25).
 
-**Q:** Is the crossing in rule 3 what you want?
+**Decided:** as written (approve all, 11-25).
 
 ## 3. Rotating partners
 
@@ -109,7 +111,7 @@ Ben is above Ana although Ana beat Ben, because head-to-head never counts (rule 
 
 All three teams are 1-1, so ± decides the order.
 
-**Q:** Should the Dreambreaker's points count in ± as shown here (21-18 adds +3 and -3)?
+**Decided:** as written (approve all, 11-25). The Dreambreaker's points count in ±.
 
 ## 5. Gender neutral (PKL-088)
 

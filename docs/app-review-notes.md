@@ -33,7 +33,7 @@ WHAT IS NEW IN THIS VERSION, AND WHERE
 4. Automatic check-in (background location): star a court first (the star on a court in Discover > Places; at most 3). Then Settings > Check-in automation > Allow, next to "Background location". iOS region monitoring then watches the starred courts and the courts where the player saved a QR code. If the player turns on "Ask me when I'm at other courts" (off by default), the nearest mapped courts are watched too. At most 20 regions in total. Arriving at a starred court sends the court and the time, never coordinates. If the player is still there a minute later, our server checks them in. Other courts only prompt, unless the player turns on "Check me in without asking". "Not here", or leaving within 5 minutes, takes it back. To turn it off: "Check me in when I arrive" > Off. No route is recorded.
 5. Planned check-ins, weekly routines, and "On my way" (a push to the friends the player picks): on any court page under Check in.
 6. QR wallet: Home > the QR button in the top bar. The saved image stays on the device.
-7. Events near you, drills, and event and tournament photo albums (up to 4 photos per person).
+7. Drills, and event and tournament photo albums (up to 4 photos per person).
 8. Court Pass: Home, the line under the greeting. A monthly reward track earned by playing. Nothing in it is for sale.
 9. My Place, Achievements, pickle history, and Share my finish (an image is saved only when the player taps Save Image).
 
@@ -143,7 +143,7 @@ node scripts/seed-fake-players.mjs --qa --delete --league "Alameda Evening Leagu
   currency.
 - App Privacy questionnaire — declare email, precise location, contacts, photos,
   push token, and user content. Keep the contacts answer aligned with the
-  privacy policy's precise wording. For build 14 also check (privacy.html,
+  privacy policy's precise wording. For build 15 also check (privacy.html,
   2026-10-29): Other User Content (planned check-ins, On my way), Product
   Interaction (pickle history, seen tips), and the invite-link records
   (salted network-address hash, 24 hours; App Functionality, not tracking).
@@ -201,7 +201,7 @@ ones to forget, so shoot in this order:
    confirmation. Their list explicitly includes deletion flows, and this is the
    single most common cause of a follow-up rejection.
 
-8. **Build 14 additions.** The court arrival flow (§7), then, as the demo
+8. **Build 15 additions.** The court arrival flow (§7), then, as the demo
    account: the bottom bar, Discover's four tiles, a court's "Check in"
    options with Plan a check-in for later and Edit plan, On my way, Me -> My
    routine, the pickle history from Home's balance, Achievements, Invite &
@@ -321,11 +321,11 @@ The block above is the same three bullets as §1. Keep the two copies identical.
 check-in at starred courts ships in 1.0.4 (decided 2026-10-19), so the "never checks anyone in on
 its own" wording of build 13 is gone from both places: see §7.
 
-## 7. Court arrival: automatic check-in at starred courts (1.0.4 build 14)
+## 7. Court arrival: automatic check-in at starred courts (1.0.4 build 15)
 
 Decided by the user 2026-10-19: 1.0.4 was never submitted (TestFlight build 13 only), so no App
 Store user ever had the prompt-only arrival alerts. Automatic check-in therefore ships in 1.0.4,
-in build 14, with honest permission text and the §1 notes above. There is no 1.0.5 step.
+in build 15, with honest permission text and the §1 notes above. There is no 1.0.5 step.
 Background: [play-sessions-presence.md](play-sessions-presence.md#court-arrival-automatic-check-in-at-starred-courts-decided-2026-10-19)
 and the [API contract](play-sessions-presence-api.md#court-arrival-2026-10-19).
 
@@ -345,18 +345,18 @@ and the [API contract](play-sessions-presence-api.md#court-arrival-2026-10-19).
 - **Privacy policy:** [`mobile/public/privacy.html`](../mobile/public/privacy.html) describes the
   scan, the starred and QR-wallet courts, automatic check-in, the take-back and no automatic
   check-out. It goes live when master deploys: land it before or with the OTA.
-- **Screen recording (build 14):** add the arrival flow to the §5 shot list, at a real court:
+- **Screen recording (build 15):** add the arrival flow to the §5 shot list, at a real court:
   star a court (the "Always" prompt), walk away 200 m+, come back, "At <court>?", "✅ Checked in"
   a minute later, then "Leaving <court>?". Also show Settings -> Check-in automation opened.
   §1 item 11 says the recording shows this, so it must.
 - **Order:** server SQL and send-push first, then master + the OTA to runtime 1.0.4 (it reaches
-  only TestFlight build 13 phones), then build 14 with these strings and notes, device tests,
+  only TestFlight build 13 phones), then build 15 with these strings and notes, device tests,
   submit.
 
-## 8. Courts: find a court, open its page (on in build 14)
+## 8. Courts: find a court, open its page (on in build 15)
 
 Court discovery (`state/court-discovery-plan.md`) is on for everyone (`COURT_DISCOVERY_ENABLED`),
-now inside Discover -> Places, so it is in the build 14 bundle and §1 item 13:
+now inside Discover -> Places, so it is in the build 15 bundle and §1 item 13:
 
 - **Notes (§1):** Discover -> Places lists nearby pickleball courts, nearest first; tapping one
   opens its page (facts, leagues there, who's here, Directions, Share, Check in). Location is
@@ -365,11 +365,11 @@ now inside Discover -> Places, so it is in the build 14 bundle and §1 item 13:
 - **Screen recording (§5):** Courts list with location allowed, a city search, one court page,
   Directions opening Maps.
 
-## 9. Routines and planned check-ins (on in build 14)
+## 9. Routines and planned check-ins (on in build 15)
 
 Routine check-ins (`state/routine-checkins-plan.md`, Doggle's routines), one-off planned
 check-ins with Edit plan (Drill / Closed group / Open play), plan sharing and On my way are all
-on for everyone and in the build 14 bundle (§1 item 14). Friends see a plan only once its owner
+on for everyone and in the build 15 bundle (§1 item 14). Friends see a plan only once its owner
 shares it (`migration_plan_sharing.sql`; "Share my routine stops automatically" is off by
 default). Notes for §1, already folded into item 14:
 

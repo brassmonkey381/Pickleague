@@ -8,7 +8,11 @@ described in [`docs/tournament-formats/bracket-verification.md`](../../docs/tour
 |------|----------------------------------------------------|----------|
 | 1    | TS unit tests — `mobile/src/lib/__tests__/`        | shipped  |
 | 2    | Godmode read-only verification (in app)            | shipped  |
-| 3    | SQL function tests — `supabase/tests/` (this dir)  | this PR  |
+| 3    | SQL function tests — `supabase/tests/` (this dir)  | shipped  |
+
+**How the newer tests run (2026-10 on):** `node supabase/tests/build-<name>-test.mjs` writes a
+`<name>_personas.sql`, then `supabase db query --linked -f <that file>` runs it in a rolled-back transaction.
+Live bot rehearsals stopped 2026-11-25; new standings checks are rolled-back SQL scenarios (PKL-094).
 
 Each test file inserts synthetic rows, calls the function under test,
 asserts via `SELECT`, and then `ROLLBACK`s so the database is left clean.
@@ -20,9 +24,10 @@ No CI runner is wired up yet — these are **human-runnable** today.
   - **Test A:** `generate_playoff_bracket` with `playoff_format='top_4'` and
     4 entrants — asserts one Semifinals round with two matches seeded 1v4
     and 2v3.
-  - **Test B:** `generate_playoff_bracket` with `playoff_format='top_2'` and
-    4 entrants — asserts one Finals round (seeds 1v2) AND one Third Place
-    Match round (seeds 3v4).
+  - **Test B1:** `generate_playoff_bracket` with `playoff_format='top_2'`,
+    `playoff_third_place` off and 4 entrants — asserts Finals only (seeds 1v2).
+  - **Test B2:** the same with `playoff_third_place` on — Finals (1v2) AND a
+    Third Place Match (3v4). A 3PM is made only when the flag is on (PKL-045).
 - `test_advance_non_mlp_playoff_bracket.sql`
   - **Test C:** `_advance_non_mlp_playoff_bracket` trigger fires when the
     last Semifinal flips to `completed` — asserts a Finals round is created
@@ -191,14 +196,10 @@ ROLLBACK
 
 A failing run prints `ERROR:  Test X: …` and aborts the transaction.
 
-> **Heads-up (PR landing):** Tests A and B in
-> `test_generate_playoff_bracket.sql` currently fail against the live DB
-> with `function min(uuid) does not exist` — that's a regression in the
-> H2H tiebreaker added by a parallel branch's
-> `migration_playoff_tiebreaker_and_3pm.sql`, not a test bug. The tests
-> themselves are correct against the canonical
-> `migration_generate_playoff_bracket.sql`. Test C passes today and is
-> the working demonstration of the framework.
+> H2H tiebreaks were removed (PKL-052). Live bodies:
+> `generate_playoff_bracket` = `migration_tournament_cancelled_and_singles_alerts.sql`;
+> `compute_tournament_final_ranks` = `migration_final_ranks_pool_place.sql` (staged 11-29; until applied,
+> `migration_playoff_shared_places.sql`); `_pl_tournament_group_order` = `migration_tournament_tiebreak_admin.sql`.
 
 ### Option 3 — Supabase SQL Editor (web)
 
@@ -430,3 +431,70 @@ touches playoff bracket generation or advancement.
     node supabase/tests/build-pickle-ledger-test.mjs /tmp/pickle_ledger_test.sql
     supabase db query --linked -f /tmp/pickle_ledger_test.sql -o csv
     ```
+
+## Every SQL file here (generated 2026-11-29)
+
+- `anon_audit_personas.sql`
+- `anon_audit_rest_personas.sql`
+- `auto_complete_seasons_personas.sql`
+- `checkin_session_personas.sql`
+- `closed_league_privacy_personas.sql`
+- `cosmetic_equip_personas.sql`
+- `court_arrival_personas.sql`
+- `court_discovery_p0_personas.sql`
+- `court_discovery_personas.sql`
+- `court_oneoff_plans_personas.sql`
+- `court_outline_engine_personas.sql`
+- `court_pass_personas.sql`
+- `court_routines_personas.sql`
+- `court_schedules_personas.sql`
+- `court_star_cap_personas.sql`
+- `courts_byes_personas.sql`
+- `create_costs_personas.sql`
+- `event_tournament_albums_personas.sql`
+- `fair_rewards_personas.sql`
+- `godmode_anon_revoke_personas.sql`
+- `godmode_grant_pickles_personas.sql`
+- `group_sessions_personas.sql`
+- `guest_votes_personas.sql`
+- `hide_test_accounts_personas.sql`
+- `my_place_items_check.sql`
+- `my_place_personas.sql`
+- `on_my_way_personas.sql`
+- `other_courts_auto_personas.sql`
+- `outside_events_personas.sql`
+- `pickle_economy_personas.sql`
+- `pickle_ledger_personas.sql`
+- `place_stays_personas.sql`
+- `plan_options_personas.sql`
+- `plan_sharing_personas.sql`
+- `play_session_history_personas.sql`
+- `players_near_personas.sql`
+- `playing_since_personas.sql`
+- `plupr_bigger_moves_personas.sql`
+- `presence_p1_personas.sql`
+- `profiles_guard_personas.sql`
+- `referral_personas.sql`
+- `refusal_personas.sql`
+- `schedule_match_personas.sql`
+- `search_players_personas.sql`
+- `season_rounds_bonus_personas.sql`
+- `seasonal_market_check.sql`
+- `seen_prompts_personas.sql`
+- `session_drills_personas.sql`
+- `shop_reprice_personas.sql`
+- `tap_time_personas.sql`
+- `test_advance_double_elim_bracket.sql`
+- `test_advance_non_mlp_playoff_bracket.sql`
+- `test_advance_non_mlp_playoff_qf.sql`
+- `test_advance_single_elim_bracket.sql`
+- `test_format_match_type_constraint.sql`
+- `test_generate_playoff_bracket.sql`
+- `test_generate_playoff_bracket_top_n.sql`
+- `test_mlp_auto_advance_playoff.sql`
+- `test_playoff_top_n_per_pool.sql`
+- `tiebreak_admin_personas.sql`
+- `tournament_events_personas.sql`
+- `tournament_rules_personas.sql`
+- `tournament_server_personas.sql`
+- `validity_personas.sql`

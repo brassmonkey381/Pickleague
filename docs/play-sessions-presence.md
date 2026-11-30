@@ -6,7 +6,7 @@ hardened after an anti-gaming review the same day · Refusal messages (rule 11) 
 2026-10-16 (`supabase/migration_refusal_messages.sql` not applied yet; apply it, then OTA) · Offline check-in time and
 old-build league joins built on `feat/offline-checkin` 2026-10-16 (`supabase/migration_checkin_tap_time.sql` not
 applied yet; apply it after the refusal file, then OTA) · Court arrival (automatic check-in at starred courts,
-decided 2026-10-19) built on `court-arrival-parity` (SQL not applied yet; ships in 1.0.4 build 14) · **Source:** a 13-agent study of Doggle's walks /
+decided 2026-10-19) applied and live (FRIENDS_AT_COURTS_ENABLED true since 10-20; court-arrival and refusal SQL applied); ships in 1.0.4 build 15 (build 14 was TestFlight only) · **Source:** a 13-agent study of Doggle's walks /
 check-ins / plans / routines and of Pickleague's existing presence code, with a gap critic and a fact-checker.
 Raw study output was kept in the session scratchpad; this doc is the durable record.
 
@@ -19,11 +19,11 @@ planned for later, or there on a regular schedule.
 |---|----------|----------|
 | 1 | Who sees your **name** at a court | **Friends + members of closed leagues you share.** Everyone else sees an anonymous "Player" in the crowd count; guests see counts only; blocked pairs never see each other. Plans and regular games: **friends only** by default. Open leagues never count (anyone can join one instantly). |
 | 2 | Does starting a play session check you in | **Yes.** A session at a court creates a `source='session'` check-in that ends with the session. An existing check-in at that court is adopted, not duplicated. |
-| 3 | Automatic check-in on arrival | **Changed 2026-10-19: ships in 1.0.4 (build 14), Doggle's model.** At starred courts, on by default (Settings › Check-in automation, with a switch per court): stay a minute and the server checks you in for 2 hours, with no fix; leave within 5 minutes, or tap Not here, and it is taken back; no automatic check-out ("Leaving X?" asks). Presence only: it earns nothing until a real fix arrives, so decision 5 holds. Build 14 carries the honest "Always" text and review notes; 1.0.4 was never submitted, so no store user had the prompt-only alerts. See [Court arrival](#court-arrival-automatic-check-in-at-starred-courts-decided-2026-10-19). *Was (2026-10-15): build 1.0.5 in Phase 2, opt-in, default off, server-confirmed 10-min dwell, leaving cancels it; Phase 1 prompt-only.* |
+| 3 | Automatic check-in on arrival | **Changed 2026-10-19: ships in 1.0.4 (build 15; build 14 was TestFlight only), Doggle's model.** At starred courts, on by default (Settings › Check-in automation, with a switch per court): stay a minute and the server checks you in for 2 hours, with no fix; leave within 5 minutes, or tap Not here, and it is taken back; no automatic check-out ("Leaving X?" asks). Presence only: it earns nothing until a real fix arrives, so decision 5 holds. Build 15 carries the honest "Always" text and review notes; 1.0.4 was never submitted, so no store user had the prompt-only alerts. See [Court arrival](#court-arrival-automatic-check-in-at-starred-courts-decided-2026-10-19). *Was (2026-10-15): build 1.0.5 in Phase 2, opt-in, default off, server-confirmed 10-min dwell, leaving cancels it; Phase 1 prompt-only.* |
 | 4 | Who gets a push when a friend shows up | **Close friends only.** A ⭐ close-friend star on accepted friends (Doggle's model). Everyone else who can see you finds you in the in-app feed. |
 | 5 | Rewards for showing up | **Kept plans + streaks:** +25 pickles per kept plan (max 1/day, made at least 1 h ahead); valid sessions count toward the play streak (Phase 1.5 replaced the original 20+ min rule). **Only location-confirmed presence earns anything.** |
 | 6 | **No manual check-ins** | A check-in needs a GPS fix inside the court's fence, verified on the server. No fix: no check-in (start an untracked session instead, or make a plan). Rewards therefore only ever pay on confirmed presence. Say "keep manual" to revisit. One exception since 2026-10-19: automatic check-ins at starred courts (decision 3) have no fix and pay nothing until one arrives. |
-| 7 | Android background location | Deferred to the Phase 2 native build (the first Android release). Recommendation: ship Android without it. |
+| 7 | Android background location | **Changed 2026-11-29:** Android ships background location in its first build, 1.0.4 b15 (AND-011): ACCESS_BACKGROUND_LOCATION on, FOREGROUND_SERVICE_LOCATION blocked. |
 
 How Phase 1 applies decision 1 (from the 2026-10-16 privacy review; the decision itself is unchanged):
 
@@ -364,7 +364,7 @@ kept locally with the user's decisions in `state/court-arrival-doggle-parity.md`
 
 | # | Question | Decision |
 |---|----------|----------|
-| 1 | When automatic check-in ships | **In 1.0.4, build 14** (replaces decision 3's "build 1.0.5"). 1.0.4 was never submitted to Apple: the prompt-only arrival alerts (work order 7f) exist only on TestFlight build 13. Build 14 carries the honest "Always" text and review notes ([app-review-notes.md §7](./app-review-notes.md#7-court-arrival-automatic-check-in-at-starred-courts-104-build-14)). No version gate, no opt-in sheet, no star seeding. |
+| 1 | When automatic check-in ships | **In 1.0.4, build 15** (build 14 was TestFlight only) (replaces decision 3's "build 1.0.5"). 1.0.4 was never submitted to Apple: the prompt-only arrival alerts (work order 7f) exist only on TestFlight build 13. Build 15 carries the honest "Always" text and review notes ([app-review-notes.md §7](./app-review-notes.md#7-court-arrival-automatic-check-in-at-starred-courts-104-build-15)). No version gate, no opt-in sheet, no star seeding. |
 | 2 | A separate background-watching switch | **None (Doggle).** "Always" is asked when you star a court, tap Allow in Settings, accept the court card's offer or use the QR wallet; never on app open. |
 | 3 | Players with notifications off | **The phone posts "Checked in" and "Still at" itself.** |
 | 4 | The court star | **Shown now**, on its own `COURT_STARS_ENABLED` flag (true), separate from `FRIENDS_AT_COURTS_ENABLED`. |
@@ -405,13 +405,13 @@ How decisions 5 and 6 still hold:
 
 Shipping (the user's order):
 
-- [ ] Server: `state/court-arrival-apply.ps1` (the existing personas first as the 1.0.4 regression gate, then
+- [x] Server: `state/court-arrival-apply.ps1` (the existing personas first as the 1.0.4 regression gate, then
   files 1-3, the hardening re-run, the privilege check, the send-push deploy with `--no-verify-jwt`).
-- [ ] Land the branch on master (privacy.html goes live) and OTA to runtime 1.0.4 (only TestFlight build 13 phones
+- [x] Land the branch on master (privacy.html goes live) and OTA to runtime 1.0.4 (only TestFlight build 13 phones
   get it).
-- [ ] Build 14 of 1.0.4 with the new strings and review notes; device tests; submit.
+- [ ] Build 15 of 1.0.4 (build 14 was TestFlight only) with the new strings and review notes; device tests; submit.
 
-### Phase 2: tell close friends, make sessions pay off (native build 1.0.5 + OTA)
+### Phase 2: tell close friends, make sessions pay off (a later native build + OTA)
 
 - Close-friend presence push ("Alex is playing at Lakeside · til 7:40 PM") with 90 min per friend+court throttle,
   3/day per author, 5/day per recipient (recipient's local day), quiet hours 22:00–07:00, mutes, kill switch,
@@ -431,7 +431,7 @@ Shipping (the user's order):
   (`matches.play_session_id` already exists from Phase 1.5), session history.
 - Kit 1.45: symmetric geofence region state (Exit only after a recorded Enter), `weekdayMask` hoist,
   `registerBeforeSignOut`, VenuePicker row-meta prop, PrivacySettingsPanel level overrides.
-- **Build 1.0.5:** first Android release (decision 7). (Automatic check-in on arrival moved to 1.0.4 build 14:
+- The first Android release is 1.0.4 build 15 (AND-011, decision 7). (Automatic check-in on arrival is in 1.0.4 build 15 too:
   [Court arrival](#court-arrival-automatic-check-in-at-starred-courts-decided-2026-10-19).)
 - The close-friend push must not announce an automatic arrival check-in that can still be taken back: hold it
   until 5 minutes after the arrival, or until it is confirmed or extended (Doggle defers its friend push the same
