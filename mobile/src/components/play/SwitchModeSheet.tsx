@@ -1,6 +1,9 @@
 // "Switch mode" on the play island (PKL-098): Open play / Closed group /
-// Drill, and since when: now, 15 / 30 / 60 / 90 minutes ago, or since this
-// part started. Switch sends relabel_play_part on the live part: the session,
+// Drill, and since when: "Since start of session", or a time picked to the
+// minute between this part's start and now (InlineTimeField; it opens on
+// now). No preset lengths (Brian, round 3: "allow granular time picking, or
+// 'since start of session'"). A time outside that range is moved to its edge
+// and says so. Switch sends relabel_play_part on the live part: the session,
 // its timer and its check-in carry on, and the time before becomes a part of
 // its own in the old mode (Brian: "it turned out to be impromptu drilling ...
 // I wanted to enter that I had been drilling for an hour").
@@ -16,7 +19,7 @@
 // mode did before (its Start replaces the session). A live part the server
 // won't relabel (started from a scheduled drill or match, or a group
 // session) goes straight there too.
-import React, { useEffect, useMemo, useRef, useState } from 'react';
+import React, { useEffect, useState } from 'react';
 import { StyleSheet, Text, View } from 'react-native';
 import { Button } from '@just-messin-around/expo-foundation/forms';
 import { BottomSheet, Chip, SegmentedToggle, TextLink } from '@just-messin-around/expo-foundation/ui';
@@ -37,13 +40,14 @@ import {
   canEditPart,
   endedDrillToLog,
   partModeOf,
-  sinceFrom,
-  sinceOptions,
+  placeClockTime,
   switchedNote,
+  toMinute,
   type PartMode,
   type SessionPart,
   clockFull,
 } from '../../lib/sessionParts';
+import InlineTimeField from './InlineTimeField';
 import DrillReviewModal, { type ReviewableDrill } from '../DrillReviewModal';
 import DrillShareStudio, { type DrillShareTarget } from '../share/DrillShareStudio';
 
@@ -56,7 +60,7 @@ export default function SwitchModeSheet({
   venue,
   live,
   previewToLog,
-  previewSince,
+  previewFromMinAgo,
 }: {
   open: boolean;
   onClose: () => void;
@@ -67,8 +71,8 @@ export default function SwitchModeSheet({
   live: { id: string; startedAtMs: number; meta: PlayMeta } | null;
   /** Dev preview only (/dev/session-parts): open on "Log it now?" for this part. */
   previewToLog?: SessionPart | null;
-  /** Dev preview only: open with this "Since when?" chip picked ('60'). */
-  previewSince?: string;
+  /** Dev preview only: open with the picker this many minutes before now. */
+  previewFromMinAgo?: number;
 }) {
   const { colors: c } = useTheme();
   const t = textStyles(c);
@@ -79,33 +83,41 @@ export default function SwitchModeSheet({
   const current: PartMode | null = meta ? partModeOf({ kind: meta.kind, playMode: meta.playMode ?? null }) : null;
 
   const [mode, setMode] = useState<PartMode>('drill');
-  const [sinceKey, setSinceKey] = useState('now');
+  // When the new mode started; null: now (the picker shows the current minute).
+  const [fromMs, setFromMs] = useState<number | null>(null);
+  const [moved, setMoved] = useState<string | null>(null);
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState<string | null>(null);
   // A drill part that just ended: "Log it now?"
   const [toLog, setToLog] = useState<SessionPart | null>(null);
   const [logging, setLogging] = useState<ReviewableDrill | null>(null);
   const [drillShare, setDrillShare] = useState<DrillShareTarget | null>(null);
-  const nowAtOpen = useRef(Date.now());
 
   const editable = !!meta && !!liveId && canEditPart({ kind: meta.kind, sourceId: meta.sourceId, endedAt: null }, Date.now());
 
   useEffect(() => {
     if (!open) return;
-    nowAtOpen.current = Date.now();
     setMode(current === 'drill' ? 'open' : 'drill');
-    setSinceKey(previewSince ?? 'now');
+    setFromMs(previewFromMinAgo != null ? toMinute(Date.now() - previewFromMinAgo * 60_000) : null);
+    setMoved(null);
     setError(null);
     setBusy(false);
     setToLog(previewToLog ?? null);
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [open]);
 
-  const since = useMemo(
-    () => sinceOptions(startedAtMs, nowAtOpen.current, clockFull(new Date(startedAtMs))),
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-    [startedAtMs, open],
-  );
+  const fromStart = fromMs != null && fromMs <= startedAtMs;
+  const pickFrom = (h: number, m: number) => {
+    const now = Date.now();
+    const placed = placeClockTime(h, m, fromMs ?? now, startedAtMs, now);
+    // The current minute (or later) is "now".
+    setFromMs(placed.ms >= toMinute(now) ? null : placed.ms);
+    setMoved(
+      placed.clamped
+        ? `Moved to ${clockFull(new Date(placed.ms))}: pick a time between ${clockFull(new Date(startedAtMs))} and now.`
+        : null,
+    );
+  };
 
   const changeCourtOrLength = () => {
     onClose();
@@ -121,9 +133,7 @@ export default function SwitchModeSheet({
 
   const doSwitch = async () => {
     if (!liveId || !meta || busy) return;
-    const o = since.find((x) => x.key === sinceKey) ?? since[0];
-    const now = Date.now();
-    const from = o.key === 'now' ? new Date(now) : sinceFrom(o, startedAtMs, now);
+    const from = new Date(fromMs ?? Date.now());
     setBusy(true);
     setError(null);
     try {
@@ -176,11 +186,7 @@ export default function SwitchModeSheet({
     }, 350);
   };
 
-  const fromLabel = (() => {
-    const o = since.find((x) => x.key === sinceKey);
-    if (!o || o.key === 'now') return 'from now';
-    return `since ${clockFull(sinceFrom(o, startedAtMs, nowAtOpen.current))}`;
-  })();
+  const fromLabel = fromMs == null ? 'from now' : `since ${clockFull(new Date(fromMs))}`;
 
   return (
     <>
@@ -202,17 +208,29 @@ export default function SwitchModeSheet({
             <SegmentedToggle options={MODE_OPTIONS} value={mode} onChange={setMode} size="sm" fullWidth />
             <Text style={[t.label, S.heading]}>Since when?</Text>
             <View style={S.chips}>
-              {since.map((o) => (
-                <Chip
-                  key={o.key}
-                  label={o.label}
-                  selected={sinceKey === o.key}
-                  onPress={() => setSinceKey(o.key)}
-                  maxFontSizeMultiplier={SMALL_TEXT_MAX_SCALE}
-                />
-              ))}
+              <Chip
+                label="Since start of session"
+                selected={fromStart}
+                onPress={() => {
+                  setFromMs(startedAtMs);
+                  setMoved(null);
+                }}
+                maxFontSizeMultiplier={SMALL_TEXT_MAX_SCALE}
+              />
             </View>
-            {sinceKey !== 'now' ? (
+            <View style={S.timeRow}>
+              <Text style={[t.body, S.timeLabel]}>Started at</Text>
+              <InlineTimeField
+                value={new Date(fromMs ?? toMinute(Date.now()))}
+                minimumDate={new Date(startedAtMs)}
+                maximumDate={new Date()}
+                onChange={pickFrom}
+                accessibilityLabel="Started at"
+              />
+              {fromMs == null ? <Text style={[t.meta, { color: c.textSub }]}>Now</Text> : null}
+            </View>
+            {moved ? <Text style={[t.meta, { color: c.textSub }]} accessibilityLiveRegion="polite">{moved}</Text> : null}
+            {fromMs != null ? (
               <Text style={[t.meta, { color: c.textSub }]}>
                 {`Your time before that stays ${current ? PART_MODE_LABEL[current].toLowerCase() : 'as it was'}.`}
               </Text>
@@ -224,7 +242,7 @@ export default function SwitchModeSheet({
                 variant="success"
                 onPress={() => void doSwitch()}
                 loading={busy}
-                disabled={busy || (mode === current && sinceKey === 'now')}
+                disabled={busy || (mode === current && fromMs == null)}
               />
               <TextLink label="Change court or length" onPress={changeCourtOrLength} style={S.link} />
             </View>
@@ -246,6 +264,8 @@ const S = StyleSheet.create({
   body: { gap: SPACE.sm, paddingBottom: SPACE.sm },
   heading: { marginTop: SPACE.sm },
   chips: { flexDirection: 'row', flexWrap: 'wrap', gap: SPACE.xs },
+  timeRow: { flexDirection: 'row', alignItems: 'center', gap: SPACE.md, minHeight: 44 },
+  timeLabel: { minWidth: 80 },
   actions: { gap: SPACE.sm, marginTop: SPACE.sm },
   link: { alignSelf: 'center', minHeight: 44 },
 });

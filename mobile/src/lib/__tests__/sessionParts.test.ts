@@ -4,17 +4,15 @@ import {
   clockFull,
   multiPartBody,
   visitSpan,
-  editSpanOptions,
-  editSpanRange,
   endedDrillToLog,
   parseRelabel,
+  placeClockTime,
+  rangeProblem,
+  toMinute,
   parseVisitParts,
   partAction,
   partLabel,
   partModeOf,
-  sinceFrom,
-  sinceOptions,
-  stepEditTime,
   switchedNote,
   type SessionPart,
 } from '../sessionParts';
@@ -88,15 +86,6 @@ describe("Brian's case: the last hour was drilling", () => {
   const head = part({ id: 'head', startMin: 70, endMin: 60 });
   const drill = part({ id: 'live', kind: 'drill', startMin: 60, endMin: null });
 
-  it('offers 15 / 30 / 60 minutes ago and since the start, never a sliver', () => {
-    const opts = sinceOptions(NOW - 70 * MIN, NOW, '6:00 PM');
-    expect(opts.map((o) => o.key)).toEqual(['now', '15', '30', '60', 'start']);
-    expect(sinceOptions(NOW - 62 * MIN, NOW, 'x').map((o) => o.key)).toEqual(['now', '15', '30', 'start']);
-    expect(sinceOptions(NOW - 3 * MIN, NOW, 'x').map((o) => o.key)).toEqual(['now']);
-    expect(sinceFrom(opts[3], NOW - 70 * MIN, NOW).getTime()).toBe(NOW - 60 * MIN);
-    expect(sinceFrom(opts[4], NOW - 70 * MIN, NOW).getTime()).toBe(NOW - 70 * MIN);
-  });
-
   it('the live drill part logs only once it ends', () => {
     expect(partAction(drill, [head, drill], NOW)).toBeNull();
     const ended = { ...drill, endedAt: iso(NOW) };
@@ -139,28 +128,30 @@ describe('part actions', () => {
   });
 });
 
-describe('Edit on a finished part', () => {
-  const p = { startedAtMs: NOW - 120 * MIN, endedAtMs: NOW };
+describe('picking times to the minute (round 3)', () => {
+  const start = new Date(2026, 10, 30, 15, 10).getTime();
+  const end = new Date(2026, 10, 30, 16, 20).getTime();
 
-  it('offers last and first stretches that leave 5+ minutes', () => {
-    expect(editSpanOptions(120).map((o) => o.key)).toEqual(['whole', 'last15', 'last30', 'last60', 'first15', 'first30', 'first60', 'custom']);
-    expect(editSpanOptions(40).map((o) => o.key)).toEqual(['whole', 'last15', 'last30', 'first15', 'first30', 'custom']);
-    expect(editSpanOptions(12).map((o) => o.key)).toEqual(['whole', 'custom']);
+  it('places a picked time inside the part', () => {
+    expect(placeClockTime(15, 37, end, start, end)).toEqual({ ms: new Date(2026, 10, 30, 15, 37).getTime(), clamped: false });
+    expect(placeClockTime(15, 10, end, start, end).ms).toBe(start);
   });
-
-  it('turns a pick into times', () => {
-    expect(editSpanRange('whole', undefined, p)).toEqual({ fromMs: p.startedAtMs, toMs: p.endedAtMs });
-    expect(editSpanRange('last', 60, p)).toEqual({ fromMs: NOW - 60 * MIN, toMs: NOW });
-    expect(editSpanRange('first', 30, p)).toEqual({ fromMs: p.startedAtMs, toMs: p.startedAtMs + 30 * MIN });
-    expect(editSpanRange('custom', undefined, p)).toBeNull();
+  it('moves a time outside the part to its edge, and says so', () => {
+    expect(placeClockTime(14, 0, end, start, end)).toEqual({ ms: start, clamped: true });
+    expect(placeClockTime(17, 30, end, start, end)).toEqual({ ms: end, clamped: true });
   });
-
-  it('steps exact times inside the part, 5+ minutes long', () => {
-    const r = { fromMs: NOW - 60 * MIN, toMs: NOW - 30 * MIN };
-    expect(stepEditTime('from', -5, r, p).fromMs).toBe(NOW - 65 * MIN);
-    expect(stepEditTime('to', 5, { ...r, toMs: NOW }, p).toMs).toBe(NOW);
-    expect(stepEditTime('from', 5, { fromMs: NOW - 35 * MIN, toMs: NOW - 30 * MIN }, p).fromMs).toBe(NOW - 35 * MIN);
-    expect(stepEditTime('from', -5, { fromMs: p.startedAtMs, toMs: NOW }, p).fromMs).toBe(p.startedAtMs);
+  it('a session across midnight takes the right day', () => {
+    const s2 = new Date(2026, 10, 30, 23, 30).getTime();
+    const e2 = new Date(2026, 11, 1, 0, 40).getTime();
+    expect(placeClockTime(0, 15, e2, s2, e2)).toEqual({ ms: new Date(2026, 11, 1, 0, 15).getTime(), clamped: false });
+    expect(placeClockTime(23, 45, e2, s2, e2)).toEqual({ ms: new Date(2026, 10, 30, 23, 45).getTime(), clamped: false });
+  });
+  it('says why a range cannot be saved', () => {
+    expect(rangeProblem(start, start + 40 * MIN)).toBeNull();
+    expect(rangeProblem(start, start + 3 * MIN)).toBe('A part needs 5 minutes or more.');
+    expect(rangeProblem(start + 10 * MIN, start)).toBe('The end has to come after the start.');
+    expect(rangeProblem(start, null)).toBeNull();
+    expect(toMinute(start + 42_000)).toBe(start);
   });
 });
 

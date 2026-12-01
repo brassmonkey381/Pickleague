@@ -125,81 +125,45 @@ export const PART_ACTION_TITLE: Record<Exclude<PartAction, null>, string> = {
   add_match: 'Add match',
 };
 
-// ── "Since when?" on the island's Switch mode ──────────────────────────────
-export type SinceOption = { key: string; label: string; minutesAgo: number | 'start' };
+// ── Picking times (Brian, round 3: "allow granular time picking, or 'since
+// start of session' as well as a time range within the start time and
+// current time"): to the minute, inside the part. ─────────────────────────
 
 /** Never a stretch shorter than this left behind (the server takes it into the range). */
 export const MIN_PART_MIN = 5;
 
-/**
- * Switch mode's "Since when?": Now, then 15, 30, 60 and 90 minutes ago while
- * the part has run that long (and 5 more, so the time before isn't a sliver),
- * then "Since <the part's start>".
- */
-export function sinceOptions(partStartedAtMs: number, nowMs: number, startLabel: string): SinceOption[] {
-  const ranMin = Math.floor((nowMs - partStartedAtMs) / 60_000);
-  const out: SinceOption[] = [{ key: 'now', label: 'Now', minutesAgo: 0 }];
-  for (const m of [15, 30, 60, 90]) {
-    if (ranMin >= m + MIN_PART_MIN) out.push({ key: String(m), label: m < 60 ? `${m} min ago` : m === 60 ? '1 hr ago' : '1.5 hr ago', minutesAgo: m });
-  }
-  if (ranMin >= MIN_PART_MIN) out.push({ key: 'start', label: `Since ${startLabel}`, minutesAgo: 'start' });
-  return out;
+/** Whole minutes (a picker's value): seconds and milliseconds dropped. */
+export function toMinute(ms: number): number {
+  return Math.floor(ms / 60_000) * 60_000;
 }
-
-/** The p_from a "Since when?" option sends. */
-export function sinceFrom(o: SinceOption, partStartedAtMs: number, nowMs: number): Date {
-  return new Date(o.minutesAgo === 'start' ? partStartedAtMs : nowMs - o.minutesAgo * 60_000);
-}
-
-// ── Edit on a finished part ──────────────────────────────────────────────────
-export type EditSpan = 'whole' | 'last' | 'first' | 'custom';
 
 /**
- * Edit's quick picks for a finished part of `lenMin` minutes: the whole
- * part, and its last or first 15 / 30 / 60 minutes where that leaves 5+
- * minutes on the other side. "Exact times" always.
+ * A wall-clock time picked as hours and minutes, placed on the day that
+ * keeps it inside [minMs, maxMs] (a session can cross midnight), then
+ * clamped to that range. `clamped` says it had to move.
  */
-export function editSpanOptions(lenMin: number): { key: string; label: string; span: EditSpan; minutes?: number }[] {
-  const out: { key: string; label: string; span: EditSpan; minutes?: number }[] = [
-    { key: 'whole', label: 'The whole part', span: 'whole' },
-  ];
-  for (const m of [15, 30, 60]) {
-    if (lenMin >= m + MIN_PART_MIN) out.push({ key: `last${m}`, label: `Last ${m < 60 ? `${m} min` : '1 hr'}`, span: 'last', minutes: m });
-  }
-  for (const m of [15, 30, 60]) {
-    if (lenMin >= m + MIN_PART_MIN) out.push({ key: `first${m}`, label: `First ${m < 60 ? `${m} min` : '1 hr'}`, span: 'first', minutes: m });
-  }
-  out.push({ key: 'custom', label: 'Exact times', span: 'custom' });
-  return out;
+export function placeClockTime(
+  hours: number,
+  minutes: number,
+  refMs: number,
+  minMs: number,
+  maxMs: number,
+): { ms: number; clamped: boolean } {
+  const ref = new Date(refMs);
+  const base = new Date(ref.getFullYear(), ref.getMonth(), ref.getDate(), hours, minutes, 0, 0).getTime();
+  const candidates = [base, base - 86_400_000, base + 86_400_000];
+  const inside = candidates.find((c) => c >= toMinute(minMs) && c <= maxMs);
+  if (inside != null) return { ms: Math.max(inside, minMs), clamped: false };
+  const near = candidates.reduce((a, b) => (Math.abs(b - refMs) < Math.abs(a - refMs) ? b : a));
+  return { ms: Math.min(Math.max(near, minMs), maxMs), clamped: true };
 }
 
-/** The [from, to) a quick pick means for a part; null for 'custom'. */
-export function editSpanRange(
-  span: EditSpan,
-  minutes: number | undefined,
-  part: { startedAtMs: number; endedAtMs: number },
-): { fromMs: number; toMs: number } | null {
-  const { startedAtMs: s, endedAtMs: e } = part;
-  if (span === 'whole') return { fromMs: s, toMs: e };
-  if (span === 'last' && minutes) return { fromMs: Math.max(s, e - minutes * 60_000), toMs: e };
-  if (span === 'first' && minutes) return { fromMs: s, toMs: Math.min(e, s + minutes * 60_000) };
+/** Why Save or Switch can't go yet, in one line; null when it can. */
+export function rangeProblem(fromMs: number, toMs: number | null): string | null {
+  if (toMs == null) return null;
+  if (toMs <= fromMs) return 'The end has to come after the start.';
+  if (toMs - fromMs < MIN_PART_MIN * 60_000) return 'A part needs 5 minutes or more.';
   return null;
-}
-
-/** Exact times: steps of 5 minutes, kept inside the part and 5+ minutes long. */
-export function stepEditTime(
-  which: 'from' | 'to',
-  dirMin: number,
-  range: { fromMs: number; toMs: number },
-  part: { startedAtMs: number; endedAtMs: number },
-): { fromMs: number; toMs: number } {
-  const min = MIN_PART_MIN * 60_000;
-  if (which === 'from') {
-    const fromMs = Math.min(Math.max(range.fromMs + dirMin * 60_000, part.startedAtMs), range.toMs - min);
-    return { fromMs: Math.max(fromMs, part.startedAtMs), toMs: range.toMs };
-  }
-  const toMs = Math.max(Math.min(range.toMs + dirMin * 60_000, part.endedAtMs), range.fromMs + min);
-  return { fromMs: range.fromMs, toMs: Math.min(toMs, part.endedAtMs) };
 }
 
 /** relabel_play_part's answer. */

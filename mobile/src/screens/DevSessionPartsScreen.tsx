@@ -6,8 +6,8 @@
 //   switch-log   after switching away from a drill: "Log it now?"
 //   end          the end sheet of a 2-part session (open play, then drill)
 //   end-single   the end sheet of a 1-part session: "Change mode or times"
-//   edit         Edit a part: Drill, the last hour
-//   edit-custom  Edit a part: exact times
+//   edit         Edit a part: Drill, from 10 minutes in to the end
+//   edit-custom  Edit a part: Drill, a range inside it
 //   history      Play history with a 2-part session
 import React from 'react';
 import { StyleSheet, Text, View } from 'react-native';
@@ -100,7 +100,7 @@ export default function DevSessionPartsScreen({ route }: Props) {
           onClose={noop}
           onSaved={noop}
           previewMode="drill"
-          previewSpan={scene === 'edit' ? 'last60' : 'custom'}
+          previewRange={scene === 'edit' ? { fromMin: 10, toMinBeforeEnd: 0 } : { fromMin: 15, toMinBeforeEnd: 23 }}
         />
       </>
     );
@@ -120,7 +120,7 @@ export default function DevSessionPartsScreen({ route }: Props) {
         venue={{ id: 'v', name: 'Lakeside Park' }}
         live={live}
         previewToLog={scene === 'switch-log' ? part('p-drill-ended', 'drill', 60, 0) : null}
-        previewSince={scene === 'switch' ? '60' : undefined}
+        previewFromMinAgo={scene === 'switch' ? 60 : undefined}
       />
     </>
   );

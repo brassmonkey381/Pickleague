@@ -1,13 +1,15 @@
 // "Change this part" (PKL-098): the mode and times of one finished part of a
 // session, from the end sheet's parts list and from Play history. Mode: Open
-// play / Closed group / Drill. Which time: the whole part, its last or first
-// 15 / 30 / 60 minutes, or exact times in 5-minute steps (steppers, not a
-// time list: a second modal can't open over this sheet on iOS). Save sends
-// relabel_play_part; the rest of the part keeps its mode, and the server
-// joins neighbours that end up the same. A refusal shows its why here.
+// play / Closed group / Drill. When: "The whole part", or From and To picked
+// to the minute (InlineTimeField), kept inside the part: a time outside it is
+// moved to its edge and says so (Brian, round 3: "allow granular time
+// picking ... as well as a time range within the start time and current
+// time"; no preset lengths). Save sends relabel_play_part; the rest of the
+// part keeps its mode, and the server joins neighbours that end up the same.
+// A refusal shows its why here.
 //
 // The live part changes from the island's Switch mode (SwitchModeSheet).
-import React, { useEffect, useMemo, useState } from 'react';
+import React, { useEffect, useState } from 'react';
 import { StyleSheet, Text, View } from 'react-native';
 import { Button } from '@just-messin-around/expo-foundation/forms';
 import { BottomSheet, Chip, SegmentedToggle } from '@just-messin-around/expo-foundation/ui';
@@ -20,16 +22,16 @@ import { relabelPlayPart } from '../../data/playSessions';
 import {
   PART_MODES,
   PART_MODE_LABEL,
-  editSpanOptions,
-  editSpanRange,
+  clockFull,
   partLabel,
   partModeOf,
-  stepEditTime,
+  placeClockTime,
+  rangeProblem,
   type PartMode,
   type RelabelResult,
   type SessionPart,
-  clockFull,
 } from '../../lib/sessionParts';
+import InlineTimeField from './InlineTimeField';
 
 const MODE_OPTIONS = PART_MODES.map((m) => ({ value: m, label: PART_MODE_LABEL[m] }));
 
@@ -38,27 +40,25 @@ export default function PartEditSheet({
   onClose,
   onSaved,
   previewMode,
-  previewSpan,
+  previewRange,
 }: {
   /** The finished part to change; null: closed. */
   part: SessionPart | null;
   onClose: () => void;
   onSaved: (r: RelabelResult, mode: PartMode) => void;
-  /** Dev preview only (/dev/session-parts): open on this mode and "When?" pick. */
+  /** Dev preview only (/dev/session-parts): open on this mode and these minutes into / before the end of the part. */
   previewMode?: PartMode;
-  previewSpan?: string;
+  previewRange?: { fromMin: number; toMinBeforeEnd: number };
 }) {
   const { colors: c } = useTheme();
   const t = textStyles(c);
   const startMs = part ? Date.parse(part.startedAt) : 0;
   const endMs = part?.endedAt ? Date.parse(part.endedAt) : 0;
-  const lenMin = Math.round((endMs - startMs) / 60_000);
-  const spans = useMemo(() => editSpanOptions(lenMin), [lenMin]);
   const current = part ? partModeOf(part) : null;
 
   const [mode, setMode] = useState<PartMode>('drill');
-  const [spanKey, setSpanKey] = useState('whole');
   const [range, setRange] = useState({ fromMs: 0, toMs: 0 });
+  const [moved, setMoved] = useState<string | null>(null);
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState<string | null>(null);
 
@@ -66,36 +66,35 @@ export default function PartEditSheet({
   useEffect(() => {
     if (!part) return;
     setMode(previewMode ?? (current === 'drill' ? 'open' : 'drill'));
-    setSpanKey('whole');
-    setRange({ fromMs: startMs, toMs: endMs });
+    setRange(
+      previewRange
+        ? { fromMs: startMs + previewRange.fromMin * 60_000, toMs: endMs - previewRange.toMinBeforeEnd * 60_000 }
+        : { fromMs: startMs, toMs: endMs },
+    );
+    setMoved(null);
     setError(null);
     setBusy(false);
-    if (previewSpan) {
-      const o = spans.find((x) => x.key === previewSpan);
-      setSpanKey(previewSpan);
-      const r = o ? editSpanRange(o.span, o.minutes, { startedAtMs: startMs, endedAtMs: endMs }) : null;
-      if (r) setRange(r);
-      else if (previewSpan === 'custom') setRange({ fromMs: startMs + 10 * 60_000, toMs: endMs - 20 * 60_000 });
-    }
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [part?.id]);
 
-  const pickSpan = (key: string) => {
-    setSpanKey(key);
-    const o = spans.find((x) => x.key === key);
-    const r = o ? editSpanRange(o.span, o.minutes, { startedAtMs: startMs, endedAtMs: endMs }) : null;
-    if (r) setRange(r);
-  };
-  const step = (which: 'from' | 'to', dir: number) => {
-    setRange((r) => stepEditTime(which, dir, r, { startedAtMs: startMs, endedAtMs: endMs }));
-  };
-
   const whole = range.fromMs <= startMs && range.toMs >= endMs;
+  const problem = rangeProblem(range.fromMs, range.toMs);
   const unchanged = whole && mode === current;
   const minutes = Math.round((range.toMs - range.fromMs) / 60_000);
 
+  const pick = (which: 'from' | 'to', h: number, m: number) => {
+    const ref = which === 'from' ? range.fromMs : range.toMs;
+    const placed = placeClockTime(h, m, ref, startMs, endMs);
+    setRange((r) => (which === 'from' ? { ...r, fromMs: placed.ms } : { ...r, toMs: placed.ms }));
+    setMoved(
+      placed.clamped
+        ? `Moved to ${clockFull(new Date(placed.ms))}: this part ran ${clockFull(new Date(startMs))}–${clockFull(new Date(endMs))}.`
+        : null,
+    );
+  };
+
   const save = async () => {
-    if (!part || busy) return;
+    if (!part || busy || problem) return;
     setBusy(true);
     setError(null);
     try {
@@ -105,12 +104,11 @@ export default function PartEditSheet({
         from: range.fromMs > startMs ? new Date(range.fromMs) : null,
         to: range.toMs < endMs ? new Date(range.toMs) : null,
       });
+      setBusy(false);
       if (!r.success) {
         setError(r.message);
-        setBusy(false);
         return;
       }
-      setBusy(false);
       onSaved(r, mode);
     } catch (e) {
       setBusy(false);
@@ -118,59 +116,60 @@ export default function PartEditSheet({
     }
   };
 
-  const stepper = (which: 'from' | 'to') => {
-    const at = which === 'from' ? range.fromMs : range.toMs;
-    const label = which === 'from' ? 'From' : 'To';
-    return (
-      <View style={S.stepRow}>
-        <Text style={[t.body, S.stepLabel]}>{label}</Text>
-        <Button title="−5" size="sm" variant="outline" onPress={() => step(which, -5)} accessibilityLabel={`${label} 5 minutes earlier`} />
-        <Text style={[t.title, S.stepTime]} accessibilityLiveRegion="polite">{clockFull(new Date(at))}</Text>
-        <Button title="+5" size="sm" variant="outline" onPress={() => step(which, 5)} accessibilityLabel={`${label} 5 minutes later`} />
-      </View>
-    );
-  };
-
   return (
     <BottomSheet visible={!!part} onClose={onClose} title="Change this part">
       {part ? (
         <View style={S.body}>
-          <Text style={t.sub}>
-            {`${partLabel(part)}, ${clockFull(new Date(startMs))}–${clockFull(new Date(endMs))}`}
-          </Text>
+          <Text style={t.sub}>{`${partLabel(part)}, ${clockFull(new Date(startMs))}–${clockFull(new Date(endMs))}`}</Text>
 
           <Text style={[t.label, S.heading]}>What were you doing?</Text>
           <SegmentedToggle options={MODE_OPTIONS} value={mode} onChange={setMode} size="sm" fullWidth />
 
           <Text style={[t.label, S.heading]}>When?</Text>
           <View style={S.chips}>
-            {spans.map((o) => (
-              <Chip
-                key={o.key}
-                label={o.label}
-                selected={spanKey === o.key}
-                onPress={() => pickSpan(o.key)}
-                maxFontSizeMultiplier={SMALL_TEXT_MAX_SCALE}
-              />
-            ))}
+            <Chip
+              label="The whole part"
+              selected={whole}
+              onPress={() => {
+                setRange({ fromMs: startMs, toMs: endMs });
+                setMoved(null);
+              }}
+              maxFontSizeMultiplier={SMALL_TEXT_MAX_SCALE}
+            />
           </View>
-          {spanKey === 'custom' ? (
-            <View style={S.steppers}>
-              {stepper('from')}
-              {stepper('to')}
-            </View>
-          ) : null}
+          <View style={S.timeRow}>
+            <Text style={[t.body, S.timeLabel]}>From</Text>
+            <InlineTimeField
+              value={new Date(range.fromMs)}
+              minimumDate={new Date(startMs)}
+              maximumDate={new Date(endMs)}
+              onChange={(h, m) => pick('from', h, m)}
+              accessibilityLabel="From"
+            />
+          </View>
+          <View style={S.timeRow}>
+            <Text style={[t.body, S.timeLabel]}>To</Text>
+            <InlineTimeField
+              value={new Date(range.toMs)}
+              minimumDate={new Date(startMs)}
+              maximumDate={new Date(endMs)}
+              onChange={(h, m) => pick('to', h, m)}
+              accessibilityLabel="To"
+            />
+          </View>
+          {moved ? <Text style={[t.meta, { color: c.textSub }]} accessibilityLiveRegion="polite">{moved}</Text> : null}
 
           <Text style={[t.body, S.preview]}>
-            {`${PART_MODE_LABEL[mode]}, ${clockFull(new Date(range.fromMs))}–${clockFull(new Date(range.toMs))} (${formatDurationMinutes(minutes)})`}
+            {`${PART_MODE_LABEL[mode]}, ${clockFull(new Date(range.fromMs))}–${clockFull(new Date(range.toMs))} (${formatDurationMinutes(Math.max(minutes, 0))})`}
           </Text>
-          {!whole ? (
+          {!whole && !problem ? (
             <Text style={[t.meta, { color: c.textSub }]}>The rest of this part stays {partLabel(part).toLowerCase()}.</Text>
           ) : null}
+          {problem ? <Text style={[t.meta, { color: c.danger }]} accessibilityLiveRegion="polite">{problem}</Text> : null}
           {error ? <Text style={[t.meta, { color: c.danger }]} accessibilityLiveRegion="polite">{error}</Text> : null}
 
           <View style={S.actions}>
-            <Button title="Save" variant="success" onPress={() => void save()} loading={busy} disabled={unchanged || busy} />
+            <Button title="Save" variant="success" onPress={() => void save()} loading={busy} disabled={unchanged || busy || !!problem} />
             <Button title="Cancel" variant="outline" onPress={onClose} />
           </View>
         </View>
@@ -183,10 +182,8 @@ const S = StyleSheet.create({
   body: { gap: SPACE.sm, paddingBottom: SPACE.sm },
   heading: { marginTop: SPACE.sm },
   chips: { flexDirection: 'row', flexWrap: 'wrap', gap: SPACE.xs },
-  steppers: { gap: SPACE.xs, marginTop: SPACE.xs },
-  stepRow: { flexDirection: 'row', alignItems: 'center', gap: SPACE.sm },
-  stepLabel: { width: 44 },
-  stepTime: { minWidth: 84, textAlign: 'center' },
+  timeRow: { flexDirection: 'row', alignItems: 'center', gap: SPACE.md, minHeight: 44 },
+  timeLabel: { width: 48 },
   preview: { marginTop: SPACE.sm },
   actions: { gap: SPACE.sm, marginTop: SPACE.sm },
 });
