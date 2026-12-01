@@ -25,7 +25,6 @@ import { textStyles } from '@just-messin-around/expo-foundation/typography';
 import { formatDurationMinutes } from '@just-messin-around/expo-foundation/scheduling/timeWindows';
 import { useTheme } from '../../lib/ThemeContext';
 import { useToast } from '../../lib/useToast';
-import { shortTime } from '../../lib/agenda';
 import { explainRefusal } from '../../lib/refusalNotices';
 import { PLAY_LABEL, openPlayStart, playSession, type PlayMeta } from '../../lib/playSession';
 import { getMyVisitParts, relabelPlayPart } from '../../data/playSessions';
@@ -43,6 +42,7 @@ import {
   switchedNote,
   type PartMode,
   type SessionPart,
+  clockFull,
 } from '../../lib/sessionParts';
 import DrillReviewModal, { type ReviewableDrill } from '../DrillReviewModal';
 import DrillShareStudio, { type DrillShareTarget } from '../share/DrillShareStudio';
@@ -102,7 +102,7 @@ export default function SwitchModeSheet({
   }, [open]);
 
   const since = useMemo(
-    () => sinceOptions(startedAtMs, nowAtOpen.current, shortTime(new Date(startedAtMs))),
+    () => sinceOptions(startedAtMs, nowAtOpen.current, clockFull(new Date(startedAtMs))),
     // eslint-disable-next-line react-hooks/exhaustive-deps
     [startedAtMs, open],
   );
@@ -155,7 +155,7 @@ export default function SwitchModeSheet({
           })
           .catch(() => {});
       }
-      toast.success(switchedNote(mode, live ? Date.parse(live.startedAt) : from.getTime(), Date.now(), shortTime));
+      toast.success(switchedNote(mode, live ? Date.parse(live.startedAt) : from.getTime(), Date.now(), clockFull));
       setBusy(false);
       const drill = endedDrillToLog(before, after, liveId, Date.now());
       if (drill) setToLog(drill);
@@ -179,7 +179,7 @@ export default function SwitchModeSheet({
   const fromLabel = (() => {
     const o = since.find((x) => x.key === sinceKey);
     if (!o || o.key === 'now') return 'from now';
-    return `since ${shortTime(sinceFrom(o, startedAtMs, nowAtOpen.current))}`;
+    return `since ${clockFull(sinceFrom(o, startedAtMs, nowAtOpen.current))}`;
   })();
 
   return (
@@ -188,7 +188,7 @@ export default function SwitchModeSheet({
         {toLog ? (
           <View style={S.body}>
             <Text style={t.sub}>
-              {`Drill, ${shortTime(new Date(toLog.startedAt))}–${shortTime(new Date(toLog.endedAt ?? toLog.startedAt))}. Log it now, or later from the end sheet or Me › Play history.`}
+              {`Drill, ${clockFull(new Date(toLog.startedAt))}–${clockFull(new Date(toLog.endedAt ?? toLog.startedAt))}. Log it now, or later from the end sheet or Me › Play history.`}
             </Text>
             <View style={S.actions}>
               <Button title="Log drill" variant="success" onPress={logNow} />
@@ -197,7 +197,7 @@ export default function SwitchModeSheet({
           </View>
         ) : (
           <View style={S.body}>
-            {current ? <Text style={t.sub}>{`Now: ${PART_MODE_LABEL[current]}, since ${shortTime(new Date(startedAtMs))}`}</Text> : null}
+            {current ? <Text style={t.sub}>{`Now: ${PART_MODE_LABEL[current]}, since ${clockFull(new Date(startedAtMs))}`}</Text> : null}
             <Text style={[t.label, S.heading]}>Switch to</Text>
             <SegmentedToggle options={MODE_OPTIONS} value={mode} onChange={setMode} size="sm" fullWidth />
             <Text style={[t.label, S.heading]}>Since when?</Text>

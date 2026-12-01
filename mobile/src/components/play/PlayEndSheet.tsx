@@ -57,6 +57,7 @@ import {
   endDecisionWithServer,
   endSheetBody,
   notNowNote,
+  sessionLengthLabel,
   type EndDecision,
   type EndedPlay,
   type ServerAnswer,
@@ -70,21 +71,23 @@ import DrillReviewModal, { type ReviewableDrill } from '../DrillReviewModal';
 import DrillShareStudio, { type DrillShareTarget } from '../share/DrillShareStudio';
 import PartEditSheet from './PartEditSheet';
 import { getMyVisitParts } from '../../data/playSessions';
-import { shortTime } from '../../lib/agenda';
 import { formatDurationMinutes } from '@just-messin-around/expo-foundation/scheduling/timeWindows';
 import {
   PART_ACTION_TITLE,
   canEditPart,
+  multiPartBody,
   partAction,
   partLabel,
+  visitSpan,
   type PartAction,
   type SessionPart,
+  clockFull,
 } from '../../lib/sessionParts';
 
 function partLine(p: SessionPart): string {
   const start = Date.parse(p.startedAt);
   const end = p.endedAt ? Date.parse(p.endedAt) : Date.now();
-  return `${partLabel(p)}, ${shortTime(new Date(start))}–${shortTime(new Date(end))} (${formatDurationMinutes(Math.round((end - start) / 60_000))})`;
+  return `${partLabel(p)}, ${clockFull(new Date(start))}–${clockFull(new Date(end))} (${formatDurationMinutes(Math.round((end - start) / 60_000))})`;
 }
 
 type Shown = { ended: EndedPlay; ask: Extract<EndDecision, { show: 'record' }> };
@@ -117,6 +120,7 @@ export default function PlayEndSheetHost({
   const last = useRef<Shown | null>(null);
   if (shown) last.current = shown;
   const view = shown ?? last.current;
+  const span = visitSpan(parts);
   // The latest End (or sign-out): a slower server answer for an older one is dropped.
   const seq = useRef(0);
   const signedInRef = useRef(signedIn);
@@ -268,8 +272,13 @@ export default function PlayEndSheetHost({
       <BottomSheet visible={!!shown} onClose={notNow} title="Record a match or drill?">
         {view ? (
           <View style={S.body}>
-            {PLAY_NAV_ENABLED ? <Text style={t.title}>{playCompleteLine(view.ended)}</Text> : null}
-            <Text style={t.sub}>{endSheetBody(view.ask)}</Text>
+            {/* Several parts: the whole visit's length, and each part's own buttons (PKL-098). */}
+            {PLAY_NAV_ENABLED ? <Text style={t.title}>{playCompleteLine(span ? { ...view.ended, ...span } : view.ended)}</Text> : null}
+            <Text style={t.sub}>
+              {span && parts
+                ? multiPartBody(sessionLengthLabel(span.endedAtMs - span.startedAtMs), parts.length, whenLabel(new Date(view.ask.windowEndsAtMs)))
+                : endSheetBody(view.ask)}
+            </Text>
             {parts && parts.length > 1 ? (
               <View style={S.parts}>
                 <Text style={t.label}>{"This session's parts"}</Text>
@@ -298,6 +307,8 @@ export default function PlayEndSheetHost({
               </View>
             ) : null}
             <View style={S.actions}>
+              {span ? null : (
+                <>
               <Button title="Record match" variant="success" onPress={recordMatch} />
               {/* Always a drill: review the scheduled one it was started from, else log one. */}
               <Button
@@ -305,6 +316,8 @@ export default function PlayEndSheetHost({
                 variant="outline"
                 onPress={endSheetDrillAction(view.ended) === 'review' ? reviewDrill : logDrill}
               />
+                </>
+              )}
               <Button title="Not now" variant="outline" onPress={notNow} />
               {(view.ended.kind === 'open_play' || (view.ended.kind === 'drill' && !view.ended.sourceId)) &&
               (!parts || parts.length < 2) ? (
@@ -315,7 +328,10 @@ export default function PlayEndSheetHost({
                   style={S.discard}
                 />
               ) : null}
-              <TextLink label="Discard session" onPress={discard} accessibilityLabel="Discard this play session" style={S.discard} />
+              {/* Discard throws away one part; with several, Play history discards each. */}
+              {span ? null : (
+                <TextLink label="Discard session" onPress={discard} accessibilityLabel="Discard this play session" style={S.discard} />
+              )}
             </View>
           </View>
         ) : null}

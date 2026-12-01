@@ -15,7 +15,6 @@ import { SPACE, SMALL_TEXT_MAX_SCALE } from '@just-messin-around/expo-foundation
 import { textStyles } from '@just-messin-around/expo-foundation/typography';
 import { formatDurationMinutes } from '@just-messin-around/expo-foundation/scheduling/timeWindows';
 import { useTheme } from '../../lib/ThemeContext';
-import { shortTime } from '../../lib/agenda';
 import { explainRefusal } from '../../lib/refusalNotices';
 import { relabelPlayPart } from '../../data/playSessions';
 import {
@@ -29,6 +28,7 @@ import {
   type PartMode,
   type RelabelResult,
   type SessionPart,
+  clockFull,
 } from '../../lib/sessionParts';
 
 const MODE_OPTIONS = PART_MODES.map((m) => ({ value: m, label: PART_MODE_LABEL[m] }));
@@ -125,7 +125,7 @@ export default function PartEditSheet({
       <View style={S.stepRow}>
         <Text style={[t.body, S.stepLabel]}>{label}</Text>
         <Button title="−5" size="sm" variant="outline" onPress={() => step(which, -5)} accessibilityLabel={`${label} 5 minutes earlier`} />
-        <Text style={[t.title, S.stepTime]} accessibilityLiveRegion="polite">{shortTime(new Date(at))}</Text>
+        <Text style={[t.title, S.stepTime]} accessibilityLiveRegion="polite">{clockFull(new Date(at))}</Text>
         <Button title="+5" size="sm" variant="outline" onPress={() => step(which, 5)} accessibilityLabel={`${label} 5 minutes later`} />
       </View>
     );
@@ -136,7 +136,7 @@ export default function PartEditSheet({
       {part ? (
         <View style={S.body}>
           <Text style={t.sub}>
-            {`${partLabel(part)}, ${shortTime(new Date(startMs))}–${shortTime(new Date(endMs))}`}
+            {`${partLabel(part)}, ${clockFull(new Date(startMs))}–${clockFull(new Date(endMs))}`}
           </Text>
 
           <Text style={[t.label, S.heading]}>What were you doing?</Text>
@@ -162,7 +162,7 @@ export default function PartEditSheet({
           ) : null}
 
           <Text style={[t.body, S.preview]}>
-            {`${PART_MODE_LABEL[mode]}, ${shortTime(new Date(range.fromMs))}–${shortTime(new Date(range.toMs))} (${formatDurationMinutes(minutes)})`}
+            {`${PART_MODE_LABEL[mode]}, ${clockFull(new Date(range.fromMs))}–${clockFull(new Date(range.toMs))} (${formatDurationMinutes(minutes)})`}
           </Text>
           {!whole ? (
             <Text style={[t.meta, { color: c.textSub }]}>The rest of this part stays {partLabel(part).toLowerCase()}.</Text>

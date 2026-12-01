@@ -1,6 +1,9 @@
 import { describe, expect, it } from 'vitest';
 import {
   canEditPart,
+  clockFull,
+  multiPartBody,
+  visitSpan,
   editSpanOptions,
   editSpanRange,
   endedDrillToLog,
@@ -169,5 +172,21 @@ describe('Play history Add a drill', () => {
   it('a drill session with its drill, or an older server (unknown), does not', () => {
     expect(historyAdds({ ...row, sourceId: 'd1' }, NOW).drill).toBe(false);
     expect(historyAdds(row, NOW).drill).toBe(false);
+  });
+});
+
+describe('end sheet for several parts', () => {
+  it('times always have minutes', () => {
+    expect(clockFull(new Date(2026, 10, 30, 16, 0))).toBe('4:00 PM');
+    expect(clockFull(new Date(2026, 10, 30, 0, 5))).toBe('12:05 AM');
+  });
+  it('the whole visit, not the last part', () => {
+    const a = part({ id: 'a', startMin: 70, endMin: 60 });
+    const b = part({ id: 'b', kind: 'drill', startMin: 60, endMin: 0 });
+    expect(visitSpan([a, b])).toEqual({ startedAtMs: NOW - 70 * MIN, endedAtMs: NOW });
+    expect(visitSpan([b])).toBeNull();
+    expect(multiPartBody('1 h 10 min', 2, '6:20 PM')).toBe(
+      'Session ended after 1 h 10 min, in 2 parts. Each part counts once it has a match or drill: record one by 6:20 PM.',
+    );
   });
 });

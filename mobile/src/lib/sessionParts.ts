@@ -235,3 +235,24 @@ export function endedDrillToLog(before: VisitParts | null, after: VisitParts | n
   if (before?.parts.some((p) => p.id === last.id && p.endedAt)) return null;
   return partAction(last, visit, nowMs) === 'log_drill' ? last : null;
 }
+
+/** "4:00 PM", "3:20 PM": always with minutes, so the times in a sheet line up. */
+export function clockFull(d: Date): string {
+  const h = d.getHours();
+  const h12 = h % 12 === 0 ? 12 : h % 12;
+  return `${h12}:${String(d.getMinutes()).padStart(2, '0')} ${h < 12 ? 'AM' : 'PM'}`;
+}
+
+/** The whole visit's span (first part's start to last part's end), or null for one part. */
+export function visitSpan(parts: readonly SessionPart[] | null): { startedAtMs: number; endedAtMs: number } | null {
+  if (!parts || parts.length < 2) return null;
+  const starts = parts.map((p) => Date.parse(p.startedAt)).filter(Number.isFinite);
+  const ends = parts.map((p) => (p.endedAt ? Date.parse(p.endedAt) : NaN)).filter(Number.isFinite);
+  if (!starts.length || !ends.length) return null;
+  return { startedAtMs: Math.min(...starts), endedAtMs: Math.max(...ends) };
+}
+
+/** The end sheet's line for a session of several parts: its whole length, and what each part needs. */
+export function multiPartBody(lengthLabel: string, count: number, byLabel: string): string {
+  return `Session ended after ${lengthLabel}, in ${count} parts. Each part counts once it has a match or drill: record one by ${byLabel}.`;
+}
