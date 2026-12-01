@@ -20,8 +20,7 @@ const MAX_ROWS = 3;
 
 export default function MyOutsideEventsCard() {
   const navigation = useNavigation<NativeStackNavigationProp<RootStackParamList>>();
-  const q = useMyOutsideEvents();
-  const events = q.data ?? [];
+  const events = useMyOutsideEvents();
   if (events.length === 0) return null;
   const shown = events.slice(0, MAX_ROWS);
   return (

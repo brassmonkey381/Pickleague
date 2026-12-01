@@ -52,18 +52,25 @@ export function useOutsideEvents(enabled = true) {
   return useCachedQuery<OutsideEvent[]>(LIST_KEY, () => listOutsideEvents(), { ttlMs: LIST_TTL_MS, enabled });
 }
 
-/** The ones I marked Interested or Going: the Home feed's events. */
-export function useMyOutsideEvents(enabled = true) {
-  return useCachedQuery<OutsideEvent[]>(MINE_KEY, () => listOutsideEvents({ mine: true }), {
+/** The ones I marked Interested or Going: the Home feed's events. Empty while
+ *  the launch switch is off (PKL-097, Brian 2026-12-01: no events in the app;
+ *  the server still lists them to godmode, so the app must not ask). */
+export function useMyOutsideEvents(enabled = true): OutsideEvent[] {
+  const visible = useOutsideEventsVisible();
+  const q = useCachedQuery<OutsideEvent[]>(MINE_KEY, () => listOutsideEvents({ mine: true }), {
     ttlMs: LIST_TTL_MS,
-    enabled,
+    enabled: enabled && visible,
   });
+  return visible ? q.data ?? [] : [];
 }
 
-/** Listed events by court id, from the shared list read. */
+/** Listed events by court id, from the shared list read. Empty while the
+ *  launch switch is off (court pages, the Discover list and map pins). */
 export function useOutsideEventsByCourt(enabled = true): Map<string, OutsideEvent[]> {
-  const q = useOutsideEvents(enabled);
-  return useMemo(() => eventsByCourt(q.data ?? []), [q.data]);
+  const visible = useOutsideEventsVisible();
+  const q = useOutsideEvents(enabled && visible);
+  const data = visible ? q.data : undefined;
+  return useMemo(() => eventsByCourt(data ?? []), [data]);
 }
 
 export async function getOutsideEvent(id: string): Promise<OutsideEvent | null> {
