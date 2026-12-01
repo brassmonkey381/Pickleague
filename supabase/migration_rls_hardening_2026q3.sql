@@ -165,6 +165,8 @@ begin
         'list_court_sessions','nearby_court_schedules','suggest_court_schedule',
         'admin_schedule_review','admin_resolve_schedule_proposal','admin_save_court_session',
         'admin_set_court_session_hidden',
+        -- Launch switches (migration_outside_events_visible.sql, migration_court_schedules_live.sql).
+        'outside_events_visible','court_schedules_visible',
         -- Court discovery Phase 1 (migration_court_discovery_p1.sql).
         'get_court','list_courts_nearby',
         -- ScheduleMatchScreen (migration_schedule_match_rpc.sql).

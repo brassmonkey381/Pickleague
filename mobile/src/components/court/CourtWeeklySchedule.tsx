@@ -1,21 +1,24 @@
 // A court's week (supabase/migration_court_schedules.sql): the kit's calendar
 // plus "Suggest a schedule". A court with no sessions shows only the link, so
-// players who know a court's nights (Bushrod Park) can tell us.
+// players who know a court's nights (Bushrod Park) can tell us. Nothing at all
+// while the switch is off (PKL-097, migration_court_schedules_live.sql).
 import React, { useState } from 'react';
 import { Linking, StyleSheet, View } from 'react-native';
 import { Panel, SectionHeader, TextLink } from '@just-messin-around/expo-foundation/ui';
 import { ScheduleSuggestSheet, WeeklySchedule } from '@just-messin-around/expo-foundation/placeSchedule';
 import { SPACE } from '@just-messin-around/expo-foundation/styles';
-import { suggestCourtSchedule, useCourtSessions } from '../../data/courtSchedules';
+import { suggestCourtSchedule, useCourtSchedulesVisible, useCourtSessions } from '../../data/courtSchedules';
 import { track } from '../../lib/analytics';
 import { refusalMessage } from '../../lib/refusals';
 import { useToast } from '../../lib/useToast';
 
 export default function CourtWeeklySchedule({ venueId }: { venueId: string }) {
-  const q = useCourtSessions(venueId);
+  const shown = useCourtSchedulesVisible();
+  const q = useCourtSessions(venueId, shown);
   const sessions = q.data ?? [];
   const [suggesting, setSuggesting] = useState(false);
   const toast = useToast();
+  if (!shown) return null;
 
   const link = (
     <TextLink

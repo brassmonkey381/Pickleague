@@ -1,6 +1,7 @@
 // Court schedules, server side (supabase/migration_court_schedules.sql): typed
 // wrappers for the RPCs and the cached reads the screens share.
 //
+//   court_schedules_visible()              the launch switch (migration_court_schedules_live.sql)
 //   list_court_sessions(p_venue_id)        a court's weekly sessions
 //   nearby_court_schedules()               courts with sessions near my home location
 //   suggest_court_schedule(p_venue_id, p_note)   goes to the review list only
@@ -77,8 +78,16 @@ export async function listCourtSessions(venueId: string): Promise<CourtSession[]
   return Array.isArray(r) ? (r as CourtSession[]) : [];
 }
 
-export function useCourtSessions(venueId: string) {
-  return useCachedQuery<CourtSession[]>(courtKey(venueId), () => listCourtSessions(venueId), { ttlMs: TTL_MS });
+/** PKL-097 (Brian 2026-12-01: hold scheduled times back until they are curated): are weekly sessions shown at
+ *  all? app_settings.court_schedules_live, or godmode. False until known, so the section never flashes in. */
+export function useCourtSchedulesVisible(): boolean {
+  const q = useCachedQuery<boolean>(`${PREFIX}:visible`, async () => !!(await sbCall(() => supabase.rpc('court_schedules_visible'), BOUND)),
+    { ttlMs: TTL_MS });
+  return q.data === true;
+}
+
+export function useCourtSessions(venueId: string, enabled = true) {
+  return useCachedQuery<CourtSession[]>(courtKey(venueId), () => listCourtSessions(venueId), { ttlMs: TTL_MS, enabled });
 }
 
 export async function nearbyCourtSchedules(): Promise<NearbySchedules> {
@@ -86,8 +95,8 @@ export async function nearbyCourtSchedules(): Promise<NearbySchedules> {
   return r ?? { court_count: 0, session_count: 0, courts: [] };
 }
 
-export function useNearbyCourtSchedules() {
-  return useCachedQuery<NearbySchedules>(NEARBY_KEY, nearbyCourtSchedules, { ttlMs: TTL_MS });
+export function useNearbyCourtSchedules(enabled = true) {
+  return useCachedQuery<NearbySchedules>(NEARBY_KEY, nearbyCourtSchedules, { ttlMs: TTL_MS, enabled });
 }
 
 export async function suggestCourtSchedule(venueId: string, note: string): Promise<void> {

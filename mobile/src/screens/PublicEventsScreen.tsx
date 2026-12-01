@@ -39,7 +39,7 @@ import {
 } from '../lib/outsideEvents';
 import { outsideSeen, useOutsideEvents, useOutsideEventsVisible } from '../data/outsideEvents';
 import { useMyHomeLocation } from '../data/homeLocation';
-import { useNearbyCourtSchedules } from '../data/courtSchedules';
+import { useCourtSchedulesVisible, useNearbyCourtSchedules } from '../data/courtSchedules';
 import type { RootStackParamList } from '../types';
 
 type Props = NativeStackScreenProps<RootStackParamList, 'PublicEvents'>;
@@ -51,7 +51,8 @@ export default function PublicEventsScreen({ navigation }: Props) {
   // PKL-081: events switched off (an old link or notification still lands here): say so, show nothing else.
   const eventsOn = useOutsideEventsVisible();
   const home = useMyHomeLocation();
-  const nearby = useNearbyCourtSchedules();
+  const schedulesOn = useCourtSchedulesVisible();
+  const nearby = useNearbyCourtSchedules(schedulesOn);
   // No home location: every event shows, so say how to narrow it.
   const noHome = home.data === null && !home.loading;
   const all = useMemo(() => q.data ?? [], [q.data]);
@@ -104,7 +105,7 @@ export default function PublicEventsScreen({ navigation }: Props) {
       <Text style={t.sub}>{EVENTS_INTRO}</Text>
       {/* Weekly sessions stay out of the feed: one row, whatever the count. */}
       <ScheduleNearbyRow
-        count={nearby.data?.session_count ?? 0}
+        count={schedulesOn ? nearby.data?.session_count ?? 0 : 0}
         label="Weekly sessions near you"
         onPress={() => navigation.navigate('NearbySchedules')}
       />
