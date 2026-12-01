@@ -104,6 +104,8 @@ export type PlayMeta = {
    * either kind, so it reads as 'match_pending' (lib/sessionValidity).
    */
   recorded?: 'match' | 'match_pending' | 'match_confirmed' | 'drill';
+  /** Open play's mode, after Switch mode said it (PKL-098): 'closed' = Closed group. */
+  playMode?: 'open' | 'closed' | null;
 };
 
 export const playSession = createLiveSession<PlayMeta>({

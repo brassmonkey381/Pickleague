@@ -230,6 +230,8 @@ begin
         -- Log a drill for a play session (migration_session_drills.sql, which
         -- grants it too).
         'log_session_drill',
+        -- Session parts (migration_session_parts.sql, which grants them too).
+        'relabel_play_part','my_visit_parts',
         -- Guest invites need an account to vote (migration_guest_votes_need_account.sql,
         -- which grants them too; the slots are anon-callable for the signed-out landing).
         'join_guest_invite','get_guest_invite_slots',

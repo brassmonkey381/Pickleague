@@ -1,5 +1,5 @@
 // The floating play island: elapsed time + court while a play session runs,
-// with Enter score / Switch mode / Stay 1 more hour / Check out (= End: one
+// with Enter score / Switch mode (SwitchModeSheet, PKL-098) / Stay 1 more hour / Check out (= End: one
 // tap ends the session and checks out; End when not checked in). Every
 // check-in starts the session and a check-out ends it (lib/checkinPlay,
 // imported here once). Built on the foundation's
@@ -20,6 +20,7 @@ import { PLAY_NAV_ENABLED } from '../lib/features';
 import { setIslandShown, useNavBarHeight } from '../lib/appChrome';
 import { islandBottom } from '../lib/navBarRules';
 import CheckinPlanLine from './routines/CheckinPlanLine';
+import SwitchModeSheet from './play/SwitchModeSheet';
 import { LiveStatusIsland, type IslandAction } from '@just-messin-around/expo-foundation/ui/island';
 import { useResumeLiveSession } from '@just-messin-around/expo-foundation/session';
 import { useCachedQuery } from '@just-messin-around/expo-foundation/cache';
@@ -31,7 +32,6 @@ import { checkOutAndEnd } from '../lib/checkinPlay';
 import { endActionLabel } from '../lib/checkinPlayRules';
 import {
   getActivePlay,
-  openPlayStart,
   playEnded,
   playIslandExpand,
   playLost,
@@ -64,6 +64,7 @@ export default function PlayIsland({ signedIn }: { signedIn: boolean }) {
   // A change heard first wins over the cached read (lib/useCurrentCheckin).
   const [checkin] = useCurrentCheckin(signedIn);
   const [expanded, setExpanded] = useState(false);
+  const [switching, setSwitching] = useState(false);
 
   useResumeLiveSession({ session: playSession, getActive: getActivePlay, timeoutMs: 8_000, enabled: signedIn });
 
@@ -155,7 +156,13 @@ export default function PlayIsland({ signedIn }: { signedIn: boolean }) {
           label: 'Review',
           onPress: () => {
             setExpanded(false);
-            navigateWhenReady('DrillRequests', meta.sourceId ? { reviewId: meta.sourceId } : undefined);
+            // A drill of my own (no scheduled drill): it logs once its part
+            // ends (PKL-098: "Review your drills" lists only drills with a partner).
+            if (!meta.sourceId) {
+              toast.info('Log this drill when it ends: Switch mode or End, then Log drill.');
+              return;
+            }
+            navigateWhenReady('DrillRequests', { reviewId: meta.sourceId });
           },
         }
       : {
@@ -172,11 +179,12 @@ export default function PlayIsland({ signedIn }: { signedIn: boolean }) {
           {
             label: 'Switch mode',
             variant: 'secondary' as const,
+            // PKL-098: the mode, and since when (SwitchModeSheet); the session
+            // and its check-in carry on. Court or length: its link opens the
+            // ▶ Play sheet over this session, as before.
             onPress: () => {
               setExpanded(false);
-              const venueId = meta?.venueId ?? checkin?.venueId ?? null;
-              const venueName = meta?.venueName ?? checkin?.venueName ?? null;
-              openPlayStart({ switching: true, ...(venueId && venueName ? { venue: { id: venueId, name: venueName } } : {}) });
+              setSwitching(true);
             },
           },
         ]
@@ -261,7 +269,18 @@ export default function PlayIsland({ signedIn }: { signedIn: boolean }) {
     },
   ];
 
+  const switchVenueId = meta?.venueId ?? checkin?.venueId ?? null;
+  const switchVenueName = meta?.venueName ?? checkin?.venueName ?? null;
+
   return (
+    <>
+    <SwitchModeSheet
+      open={active && switching}
+      onClose={() => setSwitching(false)}
+      checkinId={checkin && !checkin.queued ? checkin.id : null}
+      venue={switchVenueId && switchVenueName ? { id: switchVenueId, name: switchVenueName } : null}
+      live={active && s.id && meta ? { id: s.id, startedAtMs: s.startedAtMs ?? Date.now(), meta } : null}
+    />
     <LiveStatusIsland
       visible={active}
       expanded={active && expanded}
@@ -288,5 +307,6 @@ export default function PlayIsland({ signedIn }: { signedIn: boolean }) {
       actions={actions}
       accessibilityLabel="Play session in progress"
     />
+    </>
   );
 }

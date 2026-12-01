@@ -43,10 +43,11 @@ export type HistoryAdds = { match: boolean; drill: boolean };
  * "Add a match" / "Add a drill" on a Play history row: only within 7 days of
  * its end and on a session long enough to count. A drill session already has
  * its drill (started from one, or logged), and a session a reviewed drill
- * counts for has one too.
+ * counts for has one too, except a drill part with no drill of its own
+ * (sourceId null: Switch mode or Edit made it a drill, PKL-098).
  */
 export function historyAdds(
-  r: { kind: PlayKind; startedAt: string; endedAt: string; validReason: string | null },
+  r: { kind: PlayKind; startedAt: string; endedAt: string; validReason: string | null; sourceId?: string | null },
   nowMs: number,
 ): HistoryAdds {
   const start = Date.parse(r.startedAt);
@@ -54,7 +55,10 @@ export function historyAdds(
   if (!Number.isFinite(start) || !Number.isFinite(end)) return { match: false, drill: false };
   const open = nowMs - end <= LATE_ADD_MS && end - start >= MIN_SESSION_MS;
   if (!open) return { match: false, drill: false };
-  return { match: true, drill: r.kind !== 'drill' && r.validReason !== 'drill_in_window' };
+  // A drill part with no drill of its own (Switch mode, or Edit: PKL-098)
+  // still takes one; known only when the row says its sourceId (null).
+  const drillTimer = r.kind === 'drill' && r.sourceId === null;
+  return { match: true, drill: (r.kind !== 'drill' || drillTimer) && r.validReason !== 'drill_in_window' };
 }
 
 /** The draft key for a drill logged for a play session (lib/drillReviewDraft). */

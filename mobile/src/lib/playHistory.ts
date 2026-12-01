@@ -22,6 +22,10 @@ export type PlayHistoryRow = {
   atCourt: boolean;
   rewardsPending: boolean;
   matchCount: number;
+  /** PKL-098 (read from play_sessions; absent before the parts SQL): its visit, open/closed mode, its drill or match. */
+  visitId?: string | null;
+  playMode?: 'open' | 'closed' | null;
+  sourceId?: string | null;
 };
 
 /** A history page from the server, newest first. */
@@ -61,8 +65,8 @@ export const PLAY_KIND_LABEL: Record<PlayKind, string> = {
 };
 
 /** "Lakeside · Open play", or "Open play" without a court. */
-export function playHistoryTitle(r: Pick<PlayHistoryRow, 'kind' | 'venueName'>): string {
-  const kind = PLAY_KIND_LABEL[r.kind] ?? 'Play';
+export function playHistoryTitle(r: Pick<PlayHistoryRow, 'kind' | 'venueName'> & { playMode?: 'open' | 'closed' | null }): string {
+  const kind = r.kind === 'open_play' && r.playMode === 'closed' ? 'Closed group' : (PLAY_KIND_LABEL[r.kind] ?? 'Play');
   return r.venueName ? `${r.venueName}, ${kind}` : kind;
 }
 

@@ -28,6 +28,13 @@
 // presence never depends on any of this. A match or drill can also be added
 // later, for 7 days, from Me › Play history (lib/sessionAdds).
 //
+// Parts (PKL-098): a session whose mode changed on the way (Switch mode) is
+// one visit of several parts. The sheet lists them ("Open play 6:00–6:10 PM",
+// "Drill 6:10–7:10 PM"), each with Edit (PartEditSheet: its mode and times)
+// and what it still needs (Log drill, Review drill, Add match); a one-part
+// session offers "Change mode or times" under the buttons. Log a drill logs
+// the visit's drill part when it has one. One drill counts per visit.
+//
 // Mounted once at the app root next to PlayIsland (navigation/AppNavigator),
 // outside the navigator, so it navigates through navigateWhenReady. The island
 // is not a Modal, so this sheet can open the moment End is tapped.
@@ -61,17 +68,51 @@ import { playCompleteLine } from '../../lib/playStartRules';
 import { END_SHEET_DRILL_TITLE, endSheetDrillAction, loggedDrillDraftId } from '../../lib/sessionAdds';
 import DrillReviewModal, { type ReviewableDrill } from '../DrillReviewModal';
 import DrillShareStudio, { type DrillShareTarget } from '../share/DrillShareStudio';
+import PartEditSheet from './PartEditSheet';
+import { getMyVisitParts } from '../../data/playSessions';
+import { shortTime } from '../../lib/agenda';
+import { formatDurationMinutes } from '@just-messin-around/expo-foundation/scheduling/timeWindows';
+import {
+  PART_ACTION_TITLE,
+  canEditPart,
+  partAction,
+  partLabel,
+  type PartAction,
+  type SessionPart,
+} from '../../lib/sessionParts';
+
+function partLine(p: SessionPart): string {
+  const start = Date.parse(p.startedAt);
+  const end = p.endedAt ? Date.parse(p.endedAt) : Date.now();
+  return `${partLabel(p)}, ${shortTime(new Date(start))}–${shortTime(new Date(end))} (${formatDurationMinutes(Math.round((end - start) / 60_000))})`;
+}
 
 type Shown = { ended: EndedPlay; ask: Extract<EndDecision, { show: 'record' }> };
 
-export default function PlayEndSheetHost({ signedIn }: { signedIn: boolean }) {
+export default function PlayEndSheetHost({
+  signedIn,
+  preview,
+}: {
+  signedIn: boolean;
+  /** Dev preview only (/dev/session-parts): open on this ended session and these parts. */
+  preview?: { ended: EndedPlay; parts: SessionPart[] | null };
+}) {
   const { colors: c } = useTheme();
   const t = textStyles(c);
   const toast = useToast();
-  const [shown, setShown] = useState<Shown | null>(null);
+  const [shown, setShown] = useState<Shown | null>(() => {
+    if (!preview) return null;
+    const d = endDecision(preview.ended);
+    return d.show === 'record' ? { ended: preview.ended, ask: d } : null;
+  });
   // Log a drill: its review sheet, then maybe its share card.
   const [logging, setLogging] = useState<ReviewableDrill | null>(null);
   const [drillShare, setDrillShare] = useState<DrillShareTarget | null>(null);
+  // The visit's finished parts (null: not known yet), and the part being edited.
+  const [parts, setParts] = useState<SessionPart[] | null>(preview?.parts ?? null);
+  const [editing, setEditing] = useState<SessionPart | null>(null);
+  // The sheet to show again after Edit (one modal at a time on iOS).
+  const reopen = useRef<Shown | null>(null);
   // Keeps the content on screen while the sheet slides away.
   const last = useRef<Shown | null>(null);
   if (shown) last.current = shown;
@@ -81,12 +122,22 @@ export default function PlayEndSheetHost({ signedIn }: { signedIn: boolean }) {
   const signedInRef = useRef(signedIn);
   signedInRef.current = signedIn;
 
+  const loadParts = (id: string) => {
+    void withTimeout(getMyVisitParts(id), END_CHECK_MS)
+      .then((v) => {
+        if (signedInRef.current) setParts(v ? v.parts.filter((p) => p.endedAt) : null);
+      })
+      .catch(() => setParts(null));
+  };
+
   const show = (d: EndDecision, ended: EndedPlay) => {
     if (d.show === 'note') {
       if (d.tone === 'success') toast.success(d.message);
       else toast.info(d.message);
       return;
     }
+    setParts(null);
+    loadParts(ended.id);
     setShown({ ended, ask: d });
   };
 
@@ -115,6 +166,7 @@ export default function PlayEndSheetHost({ signedIn }: { signedIn: boolean }) {
       setShown(null);
       setLogging(null);
       setDrillShare(null);
+      setEditing(null);
     }
   }, [signedIn]);
 
@@ -141,20 +193,66 @@ export default function PlayEndSheetHost({ signedIn }: { signedIn: boolean }) {
         : "Couldn't discard it yet. Discard it from Me › Play history in a moment."),
     );
   };
-  const logDrill = () => {
+  /** Log a drill for one part (the visit's drill part when it has one), else the session that ended. */
+  const logDrillFor = (part: SessionPart | null) => {
     if (!shown) return;
     const { ended, ask } = shown;
     setShown(null);
+    const id = part?.id ?? ended.id;
+    const heading = part
+      ? `Your drill, ${formatDurationMinutes(Math.round((Date.parse(part.endedAt ?? part.startedAt) - Date.parse(part.startedAt)) / 60_000))}`
+      : `Your drill, ${ask.lengthLabel}`;
     // After the sheet has slid away: one modal at a time on iOS.
     setTimeout(() => {
       if (!signedInRef.current) return;
-      setLogging({
-        id: loggedDrillDraftId(ended.id),
-        partner_name: '',
-        logForPlaySession: ended.id,
-        heading: `Your drill, ${ask.lengthLabel}`,
-      });
+      setLogging({ id: loggedDrillDraftId(id), partner_name: '', logForPlaySession: id, heading });
     }, 350);
+  };
+  const logDrill = () => {
+    const now = Date.now();
+    const drillPart = parts && parts.length > 1 ? parts.find((p) => partAction(p, parts, now) === 'log_drill') ?? null : null;
+    logDrillFor(drillPart);
+  };
+  const editPart = (p: SessionPart | null) => {
+    if (!shown) return;
+    reopen.current = shown;
+    setShown(null);
+    const part: SessionPart = p ?? {
+      id: shown.ended.id,
+      kind: shown.ended.kind,
+      playMode: null,
+      sourceId: shown.ended.sourceId ?? null,
+      startedAt: new Date(shown.ended.startedAtMs).toISOString(),
+      endedAt: new Date(shown.ended.endedAtMs).toISOString(),
+      valid: false,
+      validReason: null,
+      drillLogged: false,
+    };
+    setTimeout(() => {
+      if (signedInRef.current) setEditing(part);
+    }, 350);
+  };
+  const doneEditing = (saved: boolean) => {
+    setEditing(null);
+    const back = reopen.current;
+    reopen.current = null;
+    if (!back) return;
+    if (saved) {
+      setParts(null);
+      loadParts(back.ended.id);
+    }
+    setTimeout(() => {
+      if (signedInRef.current) setShown(back);
+    }, 350);
+  };
+  const partPress = (p: SessionPart, action: Exclude<PartAction, null>) => {
+    if (action === 'log_drill') {
+      logDrillFor(p);
+      return;
+    }
+    setShown(null);
+    if (action === 'add_match') openMatchEntryForSession(p.id);
+    else navigateWhenReady('DrillRequests', p.sourceId ? { reviewId: p.sourceId } : undefined);
   };
   const reviewDrill = () => {
     const sourceId = shown?.ended.kind === 'drill' ? shown.ended.sourceId : null;
@@ -172,6 +270,33 @@ export default function PlayEndSheetHost({ signedIn }: { signedIn: boolean }) {
           <View style={S.body}>
             {PLAY_NAV_ENABLED ? <Text style={t.title}>{playCompleteLine(view.ended)}</Text> : null}
             <Text style={t.sub}>{endSheetBody(view.ask)}</Text>
+            {parts && parts.length > 1 ? (
+              <View style={S.parts}>
+                <Text style={t.label}>{"This session's parts"}</Text>
+                {parts.map((p) => {
+                  const action = partAction(p, parts, Date.now());
+                  return (
+                    <View key={p.id} style={[S.partRow, { borderColor: c.border }]}>
+                      <Text style={[t.body, S.partText]}>{partLine(p)}</Text>
+                      <View style={S.partButtons}>
+                        {canEditPart(p, Date.now()) ? (
+                          <Button title="Edit" size="sm" variant="outline" onPress={() => editPart(p)} accessibilityLabel={`Edit ${partLine(p)}`} />
+                        ) : null}
+                        {action ? (
+                          <Button
+                            title={PART_ACTION_TITLE[action]}
+                            size="sm"
+                            variant="success"
+                            onPress={() => partPress(p, action)}
+                            accessibilityLabel={`${PART_ACTION_TITLE[action]}: ${partLine(p)}`}
+                          />
+                        ) : null}
+                      </View>
+                    </View>
+                  );
+                })}
+              </View>
+            ) : null}
             <View style={S.actions}>
               <Button title="Record match" variant="success" onPress={recordMatch} />
               {/* Always a drill: review the scheduled one it was started from, else log one. */}
@@ -181,6 +306,15 @@ export default function PlayEndSheetHost({ signedIn }: { signedIn: boolean }) {
                 onPress={endSheetDrillAction(view.ended) === 'review' ? reviewDrill : logDrill}
               />
               <Button title="Not now" variant="outline" onPress={notNow} />
+              {(view.ended.kind === 'open_play' || (view.ended.kind === 'drill' && !view.ended.sourceId)) &&
+              (!parts || parts.length < 2) ? (
+                <TextLink
+                  label="Change mode or times"
+                  onPress={() => editPart(parts?.[0] ?? null)}
+                  accessibilityLabel="Change this session's mode or times"
+                  style={S.discard}
+                />
+              ) : null}
               <TextLink label="Discard session" onPress={discard} accessibilityLabel="Discard this play session" style={S.discard} />
             </View>
           </View>
@@ -193,6 +327,14 @@ export default function PlayEndSheetHost({ signedIn }: { signedIn: boolean }) {
         onShare={(drillSessionId) => setTimeout(() => setDrillShare({ drillSessionId }), 350)}
       />
       <DrillShareStudio target={drillShare} onClose={() => setDrillShare(null)} />
+      <PartEditSheet
+        part={editing}
+        onClose={() => doneEditing(false)}
+        onSaved={() => {
+          toast.success('Changed.');
+          doneEditing(true);
+        }}
+      />
     </>
   );
 }
@@ -201,4 +343,8 @@ const S = StyleSheet.create({
   body: { gap: SPACE.md, paddingBottom: SPACE.sm },
   actions: { gap: SPACE.sm },
   discard: { alignSelf: 'center', minHeight: 44 },
+  parts: { gap: SPACE.xs },
+  partRow: { borderWidth: StyleSheet.hairlineWidth, borderRadius: 10, padding: SPACE.sm, gap: SPACE.xs },
+  partText: { flexShrink: 1 },
+  partButtons: { flexDirection: 'row', gap: SPACE.xs, flexWrap: 'wrap' },
 });

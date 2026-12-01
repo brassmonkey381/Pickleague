@@ -16,6 +16,7 @@ import { parsePlayHistory, PLAY_HISTORY_PAGE, type PlayHistoryRow } from '../lib
 import { parseAbsoluteWindows, type AbsoluteTimeWindow } from '@just-messin-around/expo-foundation/scheduling/timeWindows';
 import { PLAY_MODES, type PlayMode } from '../lib/courtRoutineRules';
 import { parseGroupSession, type GroupKind, type GroupSession } from '../lib/groupSessionRules';
+import { parseRelabel, parseVisitParts, type PartMode, type RelabelResult, type VisitParts } from '../lib/sessionParts';
 
 export { PLAY_HISTORY_PAGE };
 
@@ -193,12 +194,15 @@ export type { PlayHistoryRow } from '../lib/playHistory';
  * it isn't ready yet).
  */
 export async function listMyPlaySessions(before?: string | null): Promise<PlayHistoryRow[]> {
-  return parsePlayHistory(
+  const rows = parsePlayHistory(
     await sbCall(
       () => supabase.rpc('list_my_play_sessions', { p_before: before ?? null, p_limit: PLAY_HISTORY_PAGE }),
       BOUND,
     ),
   );
+  // Parts (PKL-098): each row's visit, mode and drill/match, when the server has them.
+  const facts = await getPartFacts(rows.map((r) => r.id));
+  return facts.size === 0 ? rows : rows.map((r) => ({ ...r, ...(facts.get(r.id) ?? {}) }));
 }
 
 /**
@@ -284,4 +288,65 @@ export async function notifyGroupSession(sessionId: string): Promise<number> {
   return Number(
     (await sbCall(() => supabase.rpc('notify_group_session', { p_session_id: sessionId }), { ...BOUND, retries: 0 })) ?? 0,
   );
+}
+
+// ── Session parts (PKL-098, supabase/migration_session_parts.sql) ────────────
+
+/**
+ * Give [from, to) of one of my parts the mode open / closed / drill (null
+ * from: the part's start; null to: its end, or on from now for the live part).
+ * Refusals come back as success false with why (lib/sessionParts). Not
+ * retried: a second try of one that landed is a harmless "No change".
+ */
+export async function relabelPlayPart(p: {
+  id: string;
+  mode: PartMode;
+  from?: Date | null;
+  to?: Date | null;
+}): Promise<RelabelResult> {
+  return parseRelabel(
+    await sbCall(
+      () =>
+        supabase.rpc('relabel_play_part', {
+          p_id: p.id,
+          p_mode: p.mode,
+          p_from: p.from ? p.from.toISOString() : null,
+          p_to: p.to ? p.to.toISOString() : null,
+        }),
+      { ...BOUND, retries: 0 },
+    ),
+  );
+}
+
+/** The parts of the visit one of my sessions belongs to, oldest first; null when none (or not mine). */
+export async function getMyVisitParts(sessionId: string): Promise<VisitParts | null> {
+  return parseVisitParts(await sbCall(() => supabase.rpc('my_visit_parts', { p_session: sessionId }), BOUND));
+}
+
+/**
+ * Per history row: its visit, closed/open mode and whether it has its drill
+ * or match (owner-only read of play_sessions). Empty on a server without the
+ * parts SQL, or a failed read: the rows then show as before.
+ */
+export async function getPartFacts(
+  ids: readonly string[],
+): Promise<Map<string, { visitId: string | null; playMode: 'open' | 'closed' | null; sourceId: string | null }>> {
+  const out = new Map<string, { visitId: string | null; playMode: 'open' | 'closed' | null; sourceId: string | null }>();
+  if (ids.length === 0) return out;
+  try {
+    const rows = (await sbCall(
+      () => supabase.from('play_sessions').select('id, visit_id, play_mode, source_id').in('id', [...ids]),
+      BOUND,
+    )) as { id: string; visit_id?: string | null; play_mode?: string | null; source_id?: string | null }[] | null;
+    for (const r of rows ?? []) {
+      out.set(r.id, {
+        visitId: r.visit_id ?? null,
+        playMode: r.play_mode === 'open' || r.play_mode === 'closed' ? r.play_mode : null,
+        sourceId: r.source_id ?? null,
+      });
+    }
+  } catch (e) {
+    if (classifySbError(e) === 'network') throw e;
+  }
+  return out;
 }

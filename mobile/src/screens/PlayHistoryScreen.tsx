@@ -7,6 +7,10 @@
 // session ends its row offers Add a match (MatchEntry linked to it) and Add a
 // drill (logged and reviewed in one step, log_session_drill), so a session
 // can still count (lib/sessionAdds); the list reloads on coming back.
+// Parts (PKL-098): a session whose mode changed on the way shows each part as
+// its own row ("Part 1 of 2"), and a row's Edit changes its mode and times
+// (PartEditSheet, relabel_play_part) for 7 days; a drill part then offers Add
+// a drill like any other.
 import React, { useCallback, useRef, useState } from 'react';
 import { FlatList, Pressable, StyleSheet, Text, View } from 'react-native';
 import { useFocusEffect } from '@react-navigation/native';
@@ -46,6 +50,40 @@ import {
 import { openMatchEntryForSession } from '../lib/navigationRef';
 import { historyAdds, loggedDrillDraftId } from '../lib/sessionAdds';
 import DrillReviewModal, { type ReviewableDrill } from '../components/DrillReviewModal';
+import PartEditSheet from '../components/play/PartEditSheet';
+import { canEditPart, type SessionPart } from '../lib/sessionParts';
+
+/** "Part 1 of 2" for each row of a visit with several parts among the loaded rows. */
+function partPositions(rows: readonly PlayHistoryRow[]): Map<string, string> {
+  const byVisit = new Map<string, PlayHistoryRow[]>();
+  for (const r of rows) {
+    if (!r.visitId) continue;
+    const list = byVisit.get(r.visitId) ?? [];
+    list.push(r);
+    byVisit.set(r.visitId, list);
+  }
+  const out = new Map<string, string>();
+  for (const list of byVisit.values()) {
+    if (list.length < 2) continue;
+    const sorted = [...list].sort((a, b) => a.startedAt.localeCompare(b.startedAt));
+    sorted.forEach((r, i) => out.set(r.id, `Part ${i + 1} of ${sorted.length}`));
+  }
+  return out;
+}
+
+function rowAsPart(r: PlayHistoryRow): SessionPart {
+  return {
+    id: r.id,
+    kind: r.kind,
+    playMode: r.playMode ?? null,
+    sourceId: r.sourceId ?? null,
+    startedAt: r.startedAt,
+    endedAt: r.endedAt,
+    valid: r.valid,
+    validReason: r.validReason,
+    drillLogged: false,
+  };
+}
 import type { RootStackParamList } from '../types';
 
 type Props = NativeStackScreenProps<RootStackParamList, 'PlayHistory'>;
@@ -75,11 +113,12 @@ export default function PlayHistoryScreen({ route, navigation }: Props) {
   );
 }
 
-function PlayHistoryList() {
+/** previewRows: dev preview only (/dev/session-parts): these rows, nothing read. */
+export function PlayHistoryList({ previewRows }: { previewRows?: PlayHistoryRow[] } = {}) {
   const { colors: c } = useTheme();
   const t = textStyles(c);
   const toast = useToast();
-  const [rows, setRows] = useState<PlayHistoryRow[] | null>(null);
+  const [rows, setRows] = useState<PlayHistoryRow[] | null>(previewRows ?? null);
   const [error, setError] = useState<unknown>(null);
   const [notReady, setNotReady] = useState(false);
   const [cursor, setCursor] = useState<string | null>(null);
@@ -96,6 +135,8 @@ function PlayHistoryList() {
   const [drillShare, setDrillShare] = useState<DrillShareTarget | null>(null);
   // Add a drill: its review sheet (log_session_drill).
   const [logging, setLogging] = useState<ReviewableDrill | null>(null);
+  // Edit: a part's mode and times (PKL-098).
+  const [editing, setEditing] = useState<SessionPart | null>(null);
   const openShare = async (r: PlayHistoryRow) => {
     if (sharing) return;
     if (r.kind === 'drill') {
@@ -137,6 +178,7 @@ function PlayHistoryList() {
   const seq = useRef(0);
 
   const load = useCallback(async () => {
+    if (previewRows) return;
     const token = ++seq.current;
     try {
       const page = await listMyPlaySessions(null);
@@ -150,7 +192,7 @@ function PlayHistoryList() {
       if (classifySbError(e) === 'missingFunction') setNotReady(true);
       else setError(e);
     }
-  }, []);
+  }, [previewRows]);
   // On every visit: back from Add a match, the row says whether it counts now.
   useFocusEffect(useCallback(() => { void load(); }, [load]));
   const refresh = useRefresh(load);
@@ -192,10 +234,14 @@ function PlayHistoryList() {
   };
 
   const now = Date.now();
+  const positions = partPositions(rows ?? []);
   const renderRow = ({ item: r }: { item: PlayHistoryRow }) => {
     const status = playHistoryStatus(r);
     const adds = historyAdds(r, now);
     const matches = matchCountLabel(r.matchCount);
+    // Only once the server says the row's sourceId (the parts SQL is in).
+    const editable = r.sourceId !== undefined && canEditPart({ kind: r.kind, sourceId: r.sourceId ?? null, endedAt: r.endedAt }, now);
+    const position = positions.get(r.id);
     return (
       <ListCard
         style={S.row}
@@ -203,13 +249,24 @@ function PlayHistoryList() {
         subtitle={
           <View style={S.sub}>
             <Text style={t.meta} numberOfLines={1}>{playHistoryWhen(r, now)}</Text>
+            {position ? <Text style={[t.meta, { color: c.textSub }]}>{position}</Text> : null}
             <View style={S.statusLine}>
               <Badge label={status.label} tone={status.tone} maxFontSizeMultiplier={SMALL_TEXT_MAX_SCALE} />
               {matches ? <Text style={t.meta}>{matches}</Text> : null}
             </View>
             {status.note ? <Text style={[t.meta, { color: c.textSub }]} numberOfLines={2}>{status.note}</Text> : null}
-            {adds.match || adds.drill ? (
+            {adds.match || adds.drill || editable ? (
               <View style={S.adds}>
+                {editable ? (
+                  <Button
+                    title="Edit"
+                    size="sm"
+                    variant="outline"
+                    iconName="edit"
+                    onPress={() => setEditing(rowAsPart(r))}
+                    accessibilityLabel={`Change the mode or times of ${playHistoryTitle(r)}, ${playHistoryWhen(r, now)}`}
+                  />
+                ) : null}
                 {adds.match ? (
                   <Button
                     title="Add a match"
@@ -334,6 +391,15 @@ function PlayHistoryList() {
           void load();
         }}
         onShare={(drillSessionId) => setTimeout(() => setDrillShare({ drillSessionId }), 350)}
+      />
+      <PartEditSheet
+        part={editing}
+        onClose={() => setEditing(null)}
+        onSaved={() => {
+          setEditing(null);
+          toast.success('Changed.');
+          void load();
+        }}
       />
       <ConfirmModal
         visible={!!discarding}

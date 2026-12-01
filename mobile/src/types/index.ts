@@ -525,6 +525,7 @@ export type RootStackParamList = {
   /** PKL-090 DEV-ONLY golden screens (registered only in __DEV__). */
   Goldens: undefined;
   DevShareCards: undefined;
+  DevSessionParts: { scene?: string } | undefined;
   /** `email` fills the field (from Check your email). */
   Login: { email?: string } | undefined;
   Register: undefined;

@@ -84,7 +84,7 @@ export const linking: LinkingOptions<RootStackParamList> = {
     initialRouteName: 'Home',
     screens: {
       Login: 'login',
-      ...(typeof __DEV__ !== 'undefined' && __DEV__ ? { Goldens: 'dev/goldens', DevShareCards: 'dev/share-cards' } : {}),
+      ...(typeof __DEV__ !== 'undefined' && __DEV__ ? { Goldens: 'dev/goldens', DevShareCards: 'dev/share-cards', DevSessionParts: 'dev/session-parts/:scene?' } : {}),
       Register: 'register',
       CheckEmail: 'check-email',
       GuestJoin: 'g/:token',
